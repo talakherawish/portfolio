@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Everything is written in Tala’s handwriting; Inter only fills in
+     any glyph the handwriting font doesn’t have. */
+  --font-sans: var(--font-tala), var(--font-inter);
+  --font-serif: var(--font-tala), var(--font-inter);
+  --font-hand: var(--font-tala);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-tala), var(--font-inter), sans-serif;
+  /* Handwriting sits slightly closer together than the font draws it */
+  letter-spacing: -0.015em;
+  /* The handwriting has one weight; never fake a bold or italic of it */
+  font-synthesis: none;
+  color: var(--color-slate-700);
+  overflow-x: hidden;
+}
+
+/*
+ * Night palette, switched on by LiveSky once the sky behind the text is dark
+ * enough that light text reads better than dark (this happens around dusk,
+ * earlier under heavy cloud). The site is coloured almost entirely with slate
+ * and white, so swapping those variables turns dark text light and white
+ * glass cards into dark glass, everywhere at once.
+ */
+html[data-sky="night"] {
+  --color-white: #111a33;
+  --color-slate-50: #1a2442;
+  --color-slate-100: #222d4f;
+  --color-slate-200: #364370;
+  --color-slate-300: #4a5784;
+  --color-slate-400: #8a95b8;
+  --color-slate-500: #a6b0cd;
+  --color-slate-600: #bec7e0;
+  --color-slate-700: #d5dcee;
+  --color-slate-800: #eaeef8;
+  --color-slate-900: #f6f8fd;
+}
+
+/*
+ * At night, text that sits straight on the sky (not inside a glass card)
+ * gets a soft dark halo so it stays legible over the in-between colours of
+ * dusk and dawn. By day the text stays clean, with no glow.
+ */
+html[data-sky] main :is(h1, h2, h3, p, span):not([class*="bg-"] *) {
+  transition: text-shadow 0.8s ease;
+}
+html[data-sky="night"] main :is(h1, h2, h3, p, span):not([class*="bg-"] *) {
+  text-shadow:
+    0 0 14px rgba(6, 10, 28, 0.6),
+    0 0 3px rgba(6, 10, 28, 0.45);
+}
+
+/* Cursor: a slate dot by day, a softly pulsing firefly at night */
+.cursor-dot {
+  background-color: var(--color-slate-600);
+  transition:
+    background-color 0.8s ease,
+    box-shadow 0.8s ease;
+}
+html[data-sky="night"] .cursor-dot {
+  background-color: #f3f08a;
+  box-shadow:
+    0 0 6px 2px rgba(226, 240, 92, 0.85),
+    0 0 20px 9px rgba(190, 228, 60, 0.3);
+  animation: firefly-glow 2.6s ease-in-out infinite;
+}
+@keyframes firefly-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-sky="night"] .cursor-dot {
+    animation: none;
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.6);
+}
+
+/* Gallery horizontal scroll */
+.gallery-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.gallery-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-scroll:active {
+  cursor: grabbing;
+}
