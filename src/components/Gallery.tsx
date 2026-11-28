@@ -3,38 +3,39 @@
 import { useRef, useEffect, useCallback, useState } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import { asset } from "@/lib/site";
 
 const photos = [
   {
-    src: "/gallery.jpeg",
+    src: asset("/gallery.jpeg"),
     alt: "Pink Skies",
   },
   {
-    src: "/gallery1.jpg",
+    src: asset("/gallery1.jpg"),
     alt: "Mountain top view in Seville",
   },
   {
-    src: "/gallery2.jpeg",
+    src: asset("/gallery2.jpeg"),
     alt: "Malaga",
   },
   {
-    src: "/gallery3.jpeg",
+    src: asset("/gallery3.jpeg"),
     alt: "Cordoba",
   },
   {
-    src: "/gallery4.jpg",
+    src: asset("/gallery4.jpg"),
     alt: "Barcelona",
   },
   {
-    src: "/gallery5.jpg",
+    src: asset("/gallery5.jpg"),
     alt: "You really should tell people that",
   },
   {
-    src: "/gallery6.jpg",
+    src: asset("/gallery6.jpg"),
     alt: "BCN again",
   },
     {
-    src: "/gallery7.jpeg",
+    src: asset("/gallery7.jpeg"),
     alt: "Cordoba",
   },
 ];

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { STATIC_SITE } from "@/lib/site";
 
 const CONSENT_KEY = "visit-consent"; // "yes" | "no"
 const COUNTED_COOKIE = "counted=1";
@@ -20,6 +21,9 @@ export default function VisitorCount({ children }: Props) {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
+    // The GitHub Pages copy has no server to count with, so skip the count and banner
+    if (STATIC_SITE) return;
+
     const consent = localStorage.getItem(CONSENT_KEY);
 
     if (consent === "yes" && !alreadyCounted()) {

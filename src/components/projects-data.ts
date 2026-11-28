@@ -1,5 +1,7 @@
 // The projects shown on the site. Images live in /public/projects.
 
+import { asset } from "@/lib/site";
+
 export interface Project {
   id: number;
   title: string;
@@ -11,7 +13,7 @@ export interface Project {
   live?: string;
 }
 
-export const projects: Project[] = [
+const list: Project[] = [
   {
     id: 1,
     title: "AQAR — Real Estate Platform",
@@ -82,3 +84,8 @@ export const projects: Project[] = [
     technologies: ["Full-Stack", "University Project"],
   },
 ];
+
+export const projects: Project[] = list.map((p) => ({
+  ...p,
+  images: p.images.map(asset),
+}));
