@@ -43,5 +43,5 @@ next-env.d.ts
 # local Claude Code settings
 .claude/settings.local.json
 
-# large sticker artwork, kept locally (not used by the site yet)
-/public/stickers/
+# 115 MB artwork, over GitHub's 100 MB file limit; kept locally
+/public/stickers/coffee.png
