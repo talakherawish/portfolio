@@ -9,6 +9,7 @@ import WorkExperience from "@/components/WorkExperience";
 import Volunteering from "@/components/Volunteering";
 import Footer from "@/components/Footer";
 import CustomCursor from "@/components/CustomCursor";
+import ContextMenu from "@/components/ContextMenu";
 import LiveSky from "@/components/sky/LiveSky";
 
 export default function Home() {
@@ -20,6 +21,8 @@ export default function Home() {
       <Navigation />
 
       <CustomCursor />
+
+      <ContextMenu />
 
       <main>
         <Hero />

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import VisitorCount from "@/components/VisitorCount";
+import LocalClock from "@/components/LocalClock";
 
 export default function Hero() {
   const glowRef = useRef<HTMLDivElement>(null);
@@ -34,6 +35,16 @@ export default function Hero() {
             "radial-gradient(circle, rgba(186,210,255,0.15) 0%, transparent 70%)",
         }}
       />
+
+      {/* Tala’s live local time, top centre */}
+      <motion.div
+        className="absolute top-6 left-1/2 z-20 -translate-x-1/2"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8, delay: 0.6 }}
+      >
+        <LocalClock />
+      </motion.div>
 
       <div className="relative z-20 flex flex-col items-center px-6 text-center">
         <motion.h1

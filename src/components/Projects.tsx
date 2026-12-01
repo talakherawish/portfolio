@@ -298,7 +298,11 @@ export default function Projects() {
   let body;
   if (view === "desktop") {
     body = (
-      <ProjectDesktop onOpen={setSelectedProject} onMenu={openMenu} />
+      <ProjectDesktop
+        onOpen={setSelectedProject}
+        onMenu={openMenu}
+        refreshKey={refreshKey}
+      />
     );
   } else if (view === "carousel") {
     body = (
@@ -353,10 +357,11 @@ export default function Projects() {
           }}
           {...longPress}
         >
-          {/* Refresh remounts this, which also puts dragged folders back */}
+          {/* Refresh fades the list and carousel views back in; on the
+              desktop view the folders glide back to their places instead */}
           <motion.div
-            key={refreshKey}
-            initial={{ opacity: refreshKey ? 0 : 1 }}
+            key={view === "desktop" ? "desktop" : refreshKey}
+            initial={{ opacity: refreshKey && view !== "desktop" ? 0 : 1 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
           >

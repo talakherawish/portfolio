@@ -31,6 +31,11 @@ export function useSearchParam(name: string): string | null {
  *   ?sky-weather=storm     clear | cloudy | overcast | fog | drizzle | rain | snow | storm
  */
 
+/** Where the sky (and Tala) is */
+export const SKY_LAT = 31.9038;
+export const SKY_LON = 35.2034;
+export const SKY_TIME_ZONE = "Asia/Hebron";
+
 interface LiveSkyProps {
   lat?: number;
   lon?: number;
@@ -80,7 +85,7 @@ function tzOffsetMinutes(timeZone: string, at: Date) {
 }
 
 /** Milliseconds to add to the real clock so it reads `hhmm` at the location today. */
-function clockShift(hhmm: string, timeZone: string) {
+export function clockShift(hhmm: string, timeZone: string) {
   const m = hhmm.match(/^(\d{1,2}):(\d{2})$/);
   if (!m) return 0;
   const now = new Date();
@@ -97,9 +102,9 @@ function clockShift(hhmm: string, timeZone: string) {
 }
 
 export default function LiveSky({
-  lat = 31.9038,
-  lon = 35.2034,
-  timeZone = "Asia/Hebron",
+  lat = SKY_LAT,
+  lon = SKY_LON,
+  timeZone = SKY_TIME_ZONE,
 }: LiveSkyProps) {
   const skyRef = useRef<HTMLCanvasElement>(null);
   const precipRef = useRef<HTMLCanvasElement>(null);

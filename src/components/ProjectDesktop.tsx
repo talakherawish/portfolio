@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { motion } from "framer-motion";
+import { animate, motion, useMotionValue } from "framer-motion";
 import Image from "next/image";
 import { projects, type Project } from "@/components/projects-data";
 
@@ -47,11 +47,14 @@ export function ProjectDesktop({
   onMenu,
   folderColor = "#8fb4e0",
   labelSize = "14px",
+  refreshKey = 0,
 }: {
   onOpen: (p: Project) => void;
   onMenu: (x: number, y: number, p?: Project) => void;
   folderColor?: string;
   labelSize?: string;
+  /** Bump to send every dragged folder gliding back to its place */
+  refreshKey?: number;
 }) {
   // Folders can be dragged anywhere on the page, but not off it
   const page = useRef<HTMLElement | null>(null);
@@ -60,6 +63,11 @@ export function ProjectDesktop({
   }, []);
 
   const [selected, setSelected] = useState<number | null>(null);
+
+  // Refresh clears the selection; each folder glides home on its own (see Folder)
+  useEffect(() => {
+    if (refreshKey) setSelected(null);
+  }, [refreshKey]);
 
   // Clicking anywhere else on the page clears the selection
   useEffect(() => {
@@ -92,8 +100,9 @@ export function ProjectDesktop({
         {projects.map((p) => {
           const isSel = selected === p.id;
           return (
-            <motion.div
+            <Folder
               key={p.id}
+              refreshKey={refreshKey}
               data-folder={p.id}
               drag
               dragConstraints={page}
@@ -116,10 +125,8 @@ export function ProjectDesktop({
               role="button"
               aria-label={`${p.title}. Double-click to open.`}
               className="group relative flex w-[130px] cursor-grab touch-none flex-col items-center gap-2 justify-self-center rounded-lg p-2 outline-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-slate-400 active:cursor-grabbing"
-              style={{
-                zIndex: top === p.id ? 20 : 1,
-                background: isSel ? "rgba(255,255,255,0.18)" : undefined,
-              }}
+              zIndex={top === p.id ? 20 : 1}
+              background={isSel ? "rgba(255,255,255,0.18)" : undefined}
             >
               <FolderIcon p={p} color={folderColor} />
               <span
@@ -128,12 +135,43 @@ export function ProjectDesktop({
               >
                 {shortTitle(p)}
               </span>
-            </motion.div>
+            </Folder>
           );
         })}
       </div>
     </div>
   );
+}
+
+/**
+ * One draggable folder. Its drag offset lives in its own motion values, so
+ * Refresh can spring it back to its spot in the grid instead of jumping.
+ */
+function Folder({
+  refreshKey,
+  zIndex,
+  background,
+  ...props
+}: React.ComponentProps<typeof motion.div> & {
+  refreshKey: number;
+  zIndex: number;
+  background?: string;
+}) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  useEffect(() => {
+    if (!refreshKey) return;
+    const spring = { type: "spring", stiffness: 170, damping: 22, mass: 0.9 } as const;
+    const ax = animate(x, 0, spring);
+    const ay = animate(y, 0, spring);
+    return () => {
+      ax.stop();
+      ay.stop();
+    };
+  }, [refreshKey, x, y]);
+
+  return <motion.div {...props} style={{ x, y, zIndex, background }} />;
 }
 
 /**
