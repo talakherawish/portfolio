@@ -123,8 +123,8 @@ export class PrecipLayer {
     const drizzle = opts.precip === "drizzle";
     const slant = clamp(opts.windKmh / 60, 0, 0.45);
     const fall = (drizzle ? 0.9 : 1.5) * h;
-    ctx.strokeStyle = `rgba(205,218,236,${drizzle ? 0.28 : 0.38 - opts.night * 0.12})`;
-    ctx.lineWidth = drizzle ? 0.8 : 1.1;
+    ctx.strokeStyle = `rgba(205,218,236,${drizzle ? 0.32 : 0.52 - opts.night * 0.12})`;
+    ctx.lineWidth = drizzle ? 0.8 : 1.3;
     ctx.beginPath();
     for (let i = 0; i < count; i++) {
       const d = this.drops[i];

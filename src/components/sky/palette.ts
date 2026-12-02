@@ -151,8 +151,10 @@ export interface Atmosphere {
 export function skyColors(sunAltDeg: number, atm: Atmosphere): SkyColors {
   const c = clearSky(sunAltDeg);
   // Overcast skies lose their colour and a little light; storms lose more.
-  const grey = clamp(atm.cloudCover * 0.75 + atm.storm * 0.25);
-  const dim = 1 - atm.storm * 0.35 - atm.cloudCover * 0.08;
+  // An S-curve keeps a few clouds blue while letting the mid-range (cloudy to
+  // broken) grey in step with the real cloud cover, and overcast go fully flat.
+  const grey = clamp(smoothstep(0.05, 1.0, atm.cloudCover) * 0.88 + atm.storm * 0.18);
+  const dim = 1 - atm.storm * 0.4 - atm.cloudCover * 0.12;
   const hazeTint = mix(c.horizon, [214, 220, 228], 0.6);
 
   const adjust = (col: RGB) => mix(toSlate(col, grey, dim), hazeTint, atm.haze * 0.55);

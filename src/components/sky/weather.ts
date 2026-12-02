@@ -73,7 +73,12 @@ function fromOpenMeteo(c: OpenMeteoCurrent): Weather {
     highCloudShare: layers > 0 ? c.cloud_cover_high / layers : 0.5,
     precip,
     intensity:
-      precip === "none" ? 0 : Math.min(1, Math.max(heavy ? 0.8 : 0.3, c.precipitation / 6)),
+      precip === "none"
+        ? 0
+        : Math.min(
+            1,
+            Math.max(precip === "drizzle" ? 0.35 : heavy ? 0.85 : 0.45, c.precipitation / 4),
+          ),
     thunder: code >= 95,
     fog: code === 45 || code === 48,
     visibility: c.visibility,

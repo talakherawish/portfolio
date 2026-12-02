@@ -189,7 +189,7 @@ export default function LiveSky({
 
     // eased state
     const cam = { scroll: window.scrollY, mx: 0, my: 0 };
-    const atm = { cover: 0, high: 0, storm: 0, haze: 0, intensity: 0 };
+    const atm = { cover: 0, high: 0, sky: 0, storm: 0, haze: 0, intensity: 0 };
     const wind: [number, number] = [0, 0];
     let hadWeather = false;
     let snap = true;
@@ -230,6 +230,8 @@ export default function LiveSky({
       };
       ease("cover", wx.cloudCover * (1 - wx.highCloudShare * 0.4));
       ease("high", Math.min(1, wx.cloudCover * 1.3) * wx.highCloudShare);
+      // total sky obscuration (low + high), used for greying the gradient
+      ease("sky", wx.cloudCover);
       ease("storm", wx.thunder ? 1 : wx.precip === "none" ? 0 : wx.intensity * 0.7);
       ease("haze", wx.fog ? 0.9 : clamp(1 - wx.visibility / 20000) * 0.6);
       ease("intensity", wx.precip === "none" ? 0 : wx.intensity);
@@ -253,7 +255,7 @@ export default function LiveSky({
       wind[1] += windSpeed * 0.25 * move;
 
       const colors = skyColors(astro.sunAlt, {
-        cloudCover: atm.cover * atm.cover,
+        cloudCover: atm.sky,
         haze: atm.haze,
         storm: atm.storm,
       });
