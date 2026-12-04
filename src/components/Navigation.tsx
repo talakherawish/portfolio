@@ -4,9 +4,6 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import LocalClock from "@/components/LocalClock";
 
-// The few destinations shown in the bar on wide screens; the menu has them all
-const barLinks = ["#about", "#projects", "#experience", "#connect"];
-
 const navLinks = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
@@ -30,27 +27,14 @@ export default function Navigation() {
 
   return (
     <>
-      {/* Tala’s clock and the few links float at the top of the sky the whole
-          way down: no bar, no backdrop, nothing holding them. Only the words
-          themselves take the pointer, so the page scrolls straight through. */}
+      {/* Tala’s clock alone, centred, floating at the top of the sky the whole
+          way down: no bar, no backdrop, nothing holding it. The sections live
+          in the menu, so nothing crowds the button in the corner. */}
       <header className="float-top on-sky pointer-events-none fixed inset-x-0 top-0 z-50">
-        <div className="container-page relative z-10 flex min-h-20 items-center justify-between gap-6 pr-20 sm:pr-24">
+        <div className="container-page relative z-10 flex min-h-20 items-center justify-center">
           <div className="pointer-events-auto">
             <LocalClock />
           </div>
-          <nav aria-label="Sections" className="pointer-events-auto hidden items-center gap-8 lg:flex">
-            {navLinks
-              .filter((link) => barLinks.includes(link.href))
-              .map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="text-[15px] text-ink-2 underline decoration-transparent underline-offset-[0.3em] transition-colors hover:text-ink hover:decoration-accent"
-                >
-                  {link.label}
-                </a>
-              ))}
-          </nav>
         </div>
       </header>
 

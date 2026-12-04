@@ -33,9 +33,13 @@ export default function LocalClock() {
   if (!time) return null;
 
   return (
-    <p className="hand leading-tight text-ink-2">
-      <span className="text-2xl text-ink">{time.toLowerCase()}</span>{" "}
-      <span className="text-lg">my time, in Ramallah</span>
+    // On narrow screens the note drops to its own line, so the centred clock
+    // never reaches the menu button in the corner
+    <p className="hand text-center leading-tight text-ink-2">
+      <span className="text-xl text-ink sm:text-2xl">{time.toLowerCase()}</span>
+      <span className="block text-[15px] sm:ml-1.5 sm:inline sm:text-lg">
+        my time, in Ramallah
+      </span>
     </p>
   );
 }

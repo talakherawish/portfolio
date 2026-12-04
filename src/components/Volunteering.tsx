@@ -30,7 +30,7 @@ export default function Volunteering() {
             <p className="mt-6 text-[17px] text-ink">
               YES Alumni Steering Committee Member, AMIDEAST
             </p>
-            <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-ink-2">
+            <p className="mt-4 max-w-[62ch] text-[17px] leading-relaxed text-ink-2">
               Organize community volunteer initiatives and fundraising events
               for families in need across Palestine, lead national cultural and
               education-focused projects, and represent the alumni network in

@@ -21,7 +21,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="on-sky relative flex min-h-svh items-end overflow-hidden"
+      className="on-sky relative flex min-h-svh items-center overflow-hidden"
     >
       {/* Cursor glow */}
       <div
@@ -36,9 +36,9 @@ export default function Hero() {
         }}
       />
 
-      {/* The name rests low and left on the sky, the letter beneath it in
-          Tala’s own hand, so the sky above stays open */}
-      <div className="container-page relative z-20 pt-40 pb-[clamp(56px,11vh,120px)]">
+      {/* The name sits in the middle of the sky, the letter beneath it in
+          Tala’s own hand, everything on one centre line */}
+      <div className="container-page relative z-20 py-28 text-center">
         <motion.p
           className="text-sm text-ink-2 sm:text-base"
           initial={{ opacity: 0 }}
@@ -60,7 +60,7 @@ export default function Hero() {
         <VisitorCount>
           {(count) => (
             <motion.div
-              className="hand mt-8 max-w-[34ch] text-hand leading-[1.3] text-ink sm:max-w-[46ch]"
+              className="hand mx-auto mt-8 max-w-[34ch] text-hand leading-[1.3] text-ink sm:max-w-[46ch]"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
@@ -82,7 +82,7 @@ export default function Hero() {
         </VisitorCount>
 
         <motion.div
-          className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4"
+          className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.6 }}

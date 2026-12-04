@@ -231,7 +231,7 @@ export function ProjectModal({
         <div className="p-8 sm:p-10">
           <h3 className="text-[length:var(--text-display-s)] font-light leading-[1.05]">{project.title}</h3>
 
-          <div className="mt-5 space-y-4 text-lg leading-relaxed text-ink-2">
+          <div className="mt-5 space-y-4 text-[17px] leading-relaxed text-ink-2">
             {project.description.split("\n\n").map((para, i) => (
               <p key={i}>{para}</p>
             ))}

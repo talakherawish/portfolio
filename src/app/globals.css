@@ -152,7 +152,7 @@ html {
 
 body {
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--color-ink-2);
   font-synthesis: none;

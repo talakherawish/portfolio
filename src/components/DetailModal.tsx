@@ -74,7 +74,7 @@ export default function DetailModal({
           {item.organization}
           {item.location ? `, ${item.location}` : ""}
         </p>
-        <p className="mt-6 border-t border-rule pt-6 text-lg leading-relaxed text-ink-2">
+        <p className="mt-6 border-t border-rule pt-6 text-[17px] leading-relaxed text-ink-2">
           {item.description}
         </p>
       </motion.div>

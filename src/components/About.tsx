@@ -52,7 +52,7 @@ export default function About() {
             I enjoy creating and designing digital experiences.
           </p>
 
-          <p className="mt-12 max-w-[62ch] text-lg leading-relaxed">
+          <p className="mt-12 max-w-[64ch] text-[17px] leading-relaxed">
             I&apos;m a passionate Computer Science student at Birzeit
             University, graduating in January 2027. With a keen eye for detail
             and a love for clean code, I strive to create projects that are
