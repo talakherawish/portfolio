@@ -332,6 +332,38 @@ p {
   transform: translateY(1px);
 }
 
+/*
+ * The anonymous note: a sheet of white paper that stays white whatever the
+ * sky does, ruled faintly so the handwriting has lines to sit on.
+ */
+/* The P.S. that opens it: handwriting on the sky, underlined as if by pen */
+.note-ps-line {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 280ms var(--ease-out);
+}
+.note-ps:hover .note-ps-line {
+  text-decoration-color: currentColor;
+}
+:root {
+  --note-w: min(480px, 90vw, calc((100svh - 8rem) * 10 / 13));
+  --note-size: clamp(1.25rem, 0.8vw + 1rem, 1.625rem);
+}
+.note-lines {
+  line-height: 1.6;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.6em - 1px),
+    #dbe4f1 calc(1.6em - 1px),
+    #dbe4f1 1.6em
+  );
+  background-attachment: local;
+  scrollbar-width: thin;
+}
+
 /* A text link with the slate underline */
 .link {
   color: var(--color-ink);
@@ -407,6 +439,10 @@ html[data-sky="night"] .on-sky :is(h1, h2, h3, p, span, a, li):not(.stock *) {
   outline-offset: 3px;
   border-radius: 3px;
   transition: none;
+}
+/* The note is written straight onto the paper: the caret is focus enough */
+.note-lines:focus-visible {
+  outline: none;
 }
 
 /* Cursor: a slate dot by day, a softly pulsing firefly at night */

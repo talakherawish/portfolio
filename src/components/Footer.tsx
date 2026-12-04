@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import NoteComposer from "@/components/NoteComposer";
 
 const socials = [
   {
@@ -56,6 +57,7 @@ export default function Footer() {
           <p className="hand mt-8 text-[clamp(2.5rem,4vw,3.5rem)] leading-none text-ink">
             Tala
           </p>
+          <NoteComposer />
         </motion.div>
 
         <motion.ul

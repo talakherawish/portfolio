@@ -1,34 +1,12 @@
 import { redis } from "@/lib/redis";
+import { cors, preflight } from "@/lib/cors";
 
 // Local dev often can't reach Upstash — fall back to an in-memory counter
 // so the consent flow and counter UI stay testable. Production uses Redis.
 const dev = process.env.NODE_ENV === "development";
 const g = globalThis as typeof globalThis & { __devVisitors?: number };
 
-/*
- * The GitHub Pages site has no server, so it counts through this route on
- * another deployment (see COUNTER_URL in src/lib/site.ts). Browsers only let
- * it read the answer if this route says that site may: these are the pages
- * allowed to, the live one and the local preview of the Pages build.
- */
-const ALLOWED_ORIGINS = new Set([
-  "https://talakherawish.github.io",
-  "http://localhost:4000",
-]);
-
-function cors(req: Request): Record<string, string> {
-  const origin = req.headers.get("origin");
-  if (!origin || !ALLOWED_ORIGINS.has(origin)) return {};
-  return {
-    "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    Vary: "Origin",
-  };
-}
-
-export function OPTIONS(req: Request) {
-  return new Response(null, { status: 204, headers: cors(req) });
-}
+export const OPTIONS = preflight;
 
 // Read-only: current total, never increments
 export async function GET(req: Request) {
