@@ -51,6 +51,22 @@ float hash12(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
+#ifdef TEX_NOISE
+// Value noise read from a 256x256 texture of random bytes (see skyGL.ts):
+// the texture unit does the four-corner blend that the hash version below
+// does by hand, which halves what the clouds cost on an integrated GPU.
+// Sampling at i + smoothstep(f) keeps the same smooth curve. It must be an
+// explicit-level lookup: an ordinary texture2D inside the cloud branch
+// makes Windows' D3D11 compiler run the clouds for every pixel, clear
+// sky included.
+uniform sampler2D uNoise;
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return texture2DLodEXT(uNoise, (i + u + 0.5) / 256.0, 0.0).r;
+}
+#else
 float noise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
@@ -61,6 +77,7 @@ float noise(vec2 p) {
     u.y
   );
 }
+#endif
 
 const mat2 ROT = mat2(1.6, 1.2, -1.2, 1.6);
 

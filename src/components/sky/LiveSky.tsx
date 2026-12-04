@@ -3,7 +3,8 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { getMoonIllumination, getMoonPosition, getPosition } from "suncalc";
 import { clamp, clearSky, mix, RGB, rgba, skyColors, smoothstep } from "./palette";
-import { PrecipLayer } from "./precip";
+import { Lightning } from "./precip";
+import { createRain } from "./rain";
 import { SkyGL } from "./skyGL";
 import { CLEAR, useWeather } from "./weather";
 
@@ -130,7 +131,9 @@ export default function LiveSky({
       console.warn("LiveSky: using a plain gradient instead of WebGL.", err);
       sky = null;
     }
-    const precip = new PrecipLayer(precipCanvas);
+    // Rain falls on its own clock, in a worker where the browser allows
+    const rain = createRain(precipCanvas);
+    const lightning = new Lightning();
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduced = motionQuery.matches;
@@ -143,7 +146,7 @@ export default function LiveSky({
       vw = window.innerWidth;
       vh = window.innerHeight;
       sky?.resize(vw, vh);
-      precip.resize(vw, vh, window.devicePixelRatio || 1);
+      rain.resize(vw, vh, window.devicePixelRatio || 1);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -199,7 +202,7 @@ export default function LiveSky({
 
     // eased state
     const cam = { scroll: window.scrollY, mx: 0, my: 0 };
-    const atm = { cover: 0, high: 0, sky: 0, storm: 0, haze: 0, intensity: 0 };
+    const atm = { cover: 0, high: 0, sky: 0, storm: 0, haze: 0 };
     const wind: [number, number] = [0, 0];
     let hadWeather = false;
     let snap = true;
@@ -254,7 +257,6 @@ export default function LiveSky({
       ease("sky", wx.cloudCover);
       ease("storm", wx.thunder ? 1 : wx.precip === "none" ? 0 : wx.intensity * 0.7);
       ease("haze", wx.fog ? 0.9 : clamp(1 - wx.visibility / 20000) * 0.6);
-      ease("intensity", wx.precip === "none" ? 0 : wx.intensity);
 
       // camera follows scroll and pointer smoothly
       const maxScroll = Math.max(1, docH - vh);
@@ -296,7 +298,7 @@ export default function LiveSky({
         }
       }
       const daylight = smoothstep(-6, 8, astro.sunAlt);
-      const flash = precip.flash(wx.thunder, now, !reduced);
+      const flash = lightning.flash(wx.thunder, now, !reduced);
 
       if (sky) {
         sky.render({
@@ -333,14 +335,21 @@ export default function LiveSky({
         precipCanvas.style.background = `linear-gradient(${rgba(c.zenith)}, ${rgba(c.mid)}, ${rgba(c.horizon)})`;
       }
 
-      precip.draw({
-        precip: wx.precip,
-        intensity: atm.intensity,
-        windKmh: wx.windKmh,
-        night: 1 - smoothstep(-8, 4, astro.sunAlt),
-        dt: move,
-        now,
-      });
+      // Only the weather goes to the rain, never the scroll. Nothing until
+      // the first report, which then shows at once.
+      if (real) {
+        rain.update(
+          {
+            precip: wx.precip,
+            intensity: wx.intensity,
+            windKmh: wx.windKmh,
+            night: Math.round((1 - smoothstep(-8, 4, astro.sunAlt)) * 50) / 50,
+            reduced,
+          },
+          dt,
+          now,
+        );
+      }
     };
     raf = requestAnimationFrame(loop);
 
@@ -351,6 +360,7 @@ export default function LiveSky({
       window.removeEventListener("pointermove", onPointer);
       motionQuery.removeEventListener("change", onMotionChange);
       sky?.dispose();
+      rain.dispose();
       precipCanvas.style.background = "";
       root.style.removeProperty("--sky-top");
       delete root.dataset.sky;

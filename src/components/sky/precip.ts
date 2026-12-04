@@ -3,7 +3,9 @@
  * lightning flashes (the flash itself lights up the clouds in the shader).
  * The weather falls at its own pace and pays no attention to the page: it is
  * between you and the scene rather than part of it, so scrolling never slows
- * it, lifts it or stops it.
+ * it, lifts it or stops it. Where the browser allows, the layer is drawn in
+ * a worker (precip.worker.ts) on a canvas of its own, so not even a busy
+ * page can hold up a single drop.
  */
 
 import { clamp } from "./palette";
@@ -17,40 +19,19 @@ interface Drop {
   phase: number;
 }
 
-export class PrecipLayer {
-  private ctx: CanvasRenderingContext2D;
-  private w = 0;
-  private h = 0;
-  private dpr = 1;
-  private drops: Drop[] = [];
+/** What the rain layer needs to know; the same whether drawn here or in the worker. */
+export interface PrecipState {
+  precip: Precip;
+  intensity: number; // target 0..1, eased by the layer itself
+  windKmh: number;
+  night: number;
+  reduced: boolean; // reduced motion: the drops stand still
+}
+
+/** Timing of lightning flashes, for the shader to light the clouds with. */
+export class Lightning {
   private pulses: { start: number; peak: number }[] = [];
   private nextFlash = 0;
-  private cleared = true;
-
-  constructor(private canvas: HTMLCanvasElement) {
-    this.ctx = canvas.getContext("2d")!;
-    for (let i = 0; i < 420; i++) {
-      this.drops.push({
-        x: Math.random(),
-        y: Math.random(),
-        len: 0.6 + Math.random() * 0.8,
-        speed: 0.75 + Math.random() * 0.5,
-        phase: Math.random() * Math.PI * 2,
-      });
-    }
-  }
-
-  resize(cssW: number, cssH: number, dpr: number) {
-    // Rain is soft by nature, so it is drawn at one device pixel per CSS
-    // pixel however dense the screen is: a quarter of the fill on a retina
-    // display, and no one can tell
-    this.dpr = Math.min(dpr, 1);
-    this.w = cssW;
-    this.h = cssH;
-    this.canvas.width = Math.round(cssW * this.dpr);
-    this.canvas.height = Math.round(cssH * this.dpr);
-    this.cleared = true;
-  }
 
   /** Lightning brightness for this moment, 0..~0.6. */
   flash(thunder: boolean, now: number, enabled: boolean) {
@@ -74,15 +55,56 @@ export class PrecipLayer {
     }
     return a;
   }
+}
 
-  draw(opts: {
-    precip: Precip;
-    intensity: number; // eased 0..1
-    windKmh: number;
-    night: number;
-    dt: number; // seconds, 0 when motion is reduced
-    now: number;
-  }) {
+export class PrecipLayer {
+  private ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+  private w = 0;
+  private h = 0;
+  private dpr = 1;
+  private drops: Drop[] = [];
+  private cleared = true;
+  private shown = -1; // eased intensity; -1 until the first weather arrives
+
+  constructor(private canvas: HTMLCanvasElement | OffscreenCanvas) {
+    this.ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+    for (let i = 0; i < 420; i++) {
+      this.drops.push({
+        x: Math.random(),
+        y: Math.random(),
+        len: 0.6 + Math.random() * 0.8,
+        speed: 0.75 + Math.random() * 0.5,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  resize(cssW: number, cssH: number, dpr: number) {
+    // Rain is soft by nature, so it is drawn at one device pixel per CSS
+    // pixel however dense the screen is: a quarter of the fill on a retina
+    // display, and no one can tell
+    this.dpr = Math.min(dpr, 1);
+    this.w = cssW;
+    this.h = cssH;
+    this.canvas.width = Math.round(cssW * this.dpr);
+    this.canvas.height = Math.round(cssH * this.dpr);
+    this.cleared = true;
+  }
+
+  /** Draw one frame; dt in seconds since the last one. */
+  draw(state: PrecipState, dt: number, now: number) {
+    // The first report shows at once; later changes ease in over a few seconds
+    const target = state.precip === "none" ? 0 : state.intensity;
+    const k = this.shown < 0 || state.reduced ? 1 : 1 - Math.exp(-dt * 0.7);
+    this.shown = this.shown < 0 ? target : this.shown + (target - this.shown) * k;
+    const opts = {
+      precip: state.precip,
+      intensity: this.shown,
+      windKmh: state.windKmh,
+      night: state.night,
+      dt: state.reduced ? 0 : dt,
+      now,
+    };
     const { ctx, w, h } = this;
     if (opts.intensity < 0.02 || opts.precip === "none") {
       if (!this.cleared) {
