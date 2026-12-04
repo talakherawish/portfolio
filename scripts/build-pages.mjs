@@ -3,10 +3,42 @@
 // Pages can't run a server, so the parts that need one (the visitor and
 // message APIs, the inbox, and the dev-only playground) are moved aside
 // during the build and always put back afterwards.
+//
+// There is no image server either, so once the site is built, every photo in
+// /public gets smaller WebP copies in out/_sized/<width>/ for
+// src/lib/pages-image-loader.ts to point at.
 
-import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
+import sharp from "sharp";
+
+// Keep in step with SIZED_WIDTHS in src/lib/pages-image-loader.ts
+const SIZED_WIDTHS = [256, 384, 640, 1080];
+// Artwork this large isn't a web image (the 115 MB sticker kept locally)
+const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
+
+async function writeSizedImages(publicDir, outDir) {
+  const files = readdirSync(publicDir, { recursive: true })
+    .map(String)
+    .filter((f) => /\.(jpe?g|png)$/i.test(f))
+    .filter((f) => statSync(path.join(publicDir, f)).size <= MAX_SOURCE_BYTES);
+  const jobs = files.flatMap((f) => SIZED_WIDTHS.map((w) => [f, w]));
+  let next = 0;
+  const worker = async () => {
+    while (next < jobs.length) {
+      const [f, w] = jobs[next++];
+      const dest = path.join(outDir, "_sized", String(w), `${f}.webp`);
+      mkdirSync(path.dirname(dest), { recursive: true });
+      await sharp(path.join(publicDir, f))
+        .resize({ width: w, withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toFile(dest);
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+  console.log(`Wrote ${jobs.length} resized images for ${files.length} photos.`);
+}
 
 const root = path.resolve(import.meta.dirname, "..");
 const hidden = path.join(root, ".pages-build-hidden");
@@ -45,4 +77,5 @@ try {
 } finally {
   restore();
 }
+if (status === 0) await writeSizedImages(path.join(root, "public"), path.join(root, "out"));
 process.exit(status);

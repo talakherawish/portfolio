@@ -37,7 +37,7 @@ export interface SkyUniforms {
 
 // Render-resolution budgets in pixels, best first. The sky is soft, so the
 // browser's upscale is barely visible; slow devices step down a level.
-const PIXEL_BUDGETS = [480_000, 300_000, 180_000];
+const PIXEL_BUDGETS = [400_000, 260_000, 170_000, 110_000];
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
   const sh = gl.createShader(type)!;
@@ -117,13 +117,15 @@ export class SkyGL {
   }
 
   /**
-   * Feed the time between frames; after about two seconds of frames slower
-   * than ~40fps, drop to a lower resolution (never back up, to avoid flicker).
+   * Feed the time between frames; after about a second's worth of frames
+   * slower than ~40fps, drop to a lower resolution (never back up, to avoid
+   * flicker). It reacts within a short burst of scrolling, which is when a
+   * slow GPU falls behind, instead of waiting out two seconds of it.
    */
   reportFrame(ms: number) {
     if (this.level >= PIXEL_BUDGETS.length - 1) return;
-    this.slowFrames = ms > 25 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 2);
-    if (this.slowFrames > 90) {
+    this.slowFrames = ms > 25 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 1);
+    if (this.slowFrames > 40) {
       this.slowFrames = 0;
       this.level++;
       this.resize(this.cssW, this.cssH);

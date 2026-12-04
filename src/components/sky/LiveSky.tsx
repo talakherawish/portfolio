@@ -148,6 +148,15 @@ export default function LiveSky({
     resize();
     window.addEventListener("resize", resize);
 
+    // The page height, kept up to date by an observer instead of being read
+    // every frame: reading scrollHeight in the loop forces a synchronous
+    // layout whenever anything on the page has changed since the last one.
+    let docH = document.documentElement.scrollHeight;
+    const sizeObserver = new ResizeObserver(() => {
+      docH = document.documentElement.scrollHeight;
+    });
+    sizeObserver.observe(document.body);
+
     // pointer position, -1..1, eased in the loop
     let mouseX = 0;
     let mouseY = 0;
@@ -200,13 +209,23 @@ export default function LiveSky({
     let last = performance.now();
     let lastAstro = -Infinity;
     let lastStatic = -Infinity;
+    let skyTop = "";
+    const bornAt = performance.now();
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       // reduced motion: a still sky, redrawn once a second as the light changes
       if (reduced && now - lastStatic < 1000) return;
+      // Skip every other refresh on fast screens (120Hz and up), so the sky
+      // draws at 60-80 frames a second instead of costing two to two and a
+      // half times as much for clouds that drift too slowly to tell. Screens
+      // up to ~90Hz still get every frame.
+      if (!reduced && now - lastStatic < 11) return;
       lastStatic = now;
 
-      if (!reduced && document.visibilityState === "visible") sky?.reportFrame(now - last);
+      // (not while the page is still loading, when every frame is slow)
+      if (!reduced && document.visibilityState === "visible" && now - bornAt > 2500) {
+        sky?.reportFrame(now - last);
+      }
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const move = reduced ? 0 : dt;
@@ -238,7 +257,7 @@ export default function LiveSky({
       ease("intensity", wx.precip === "none" ? 0 : wx.intensity);
 
       // camera follows scroll and pointer smoothly
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const maxScroll = Math.max(1, docH - vh);
       const ks = reduced ? 1 : 1 - Math.exp(-dt * 7);
       cam.scroll += (window.scrollY - cam.scroll) * ks;
       const km = 1 - Math.exp(-dt * 2.5);
@@ -268,10 +287,13 @@ export default function LiveSky({
         setTheme(astro.sunAlt, luminance(mix(sky, cloud, atm.cover * 0.5)));
         // The colour at the very top of the screen, handed to CSS so the
         // floating clock and links sit on the sky's own colour rather than a bar
-        root.style.setProperty(
-          "--sky-top",
-          rgba(mix(colors.zenith, cloud, atm.cover * 0.45), 0.82),
-        );
+        // Only when it changes: a new value on the root element sends the
+        // whole document through style recalculation
+        const top = rgba(mix(colors.zenith, cloud, atm.cover * 0.45), 0.82);
+        if (top !== skyTop) {
+          skyTop = top;
+          root.style.setProperty("--sky-top", top);
+        }
       }
       const daylight = smoothstep(-6, 8, astro.sunAlt);
       const flash = precip.flash(wx.thunder, now, !reduced);
@@ -325,6 +347,7 @@ export default function LiveSky({
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      sizeObserver.disconnect();
       window.removeEventListener("pointermove", onPointer);
       motionQuery.removeEventListener("change", onMotionChange);
       sky?.dispose();
