@@ -313,8 +313,7 @@ function AboutSection() {
             I&apos;m a passionate Computer Science student at Birzeit University, graduating in January
             2027. I enjoy creating and designing digital experiences. With a keen eye for detail and a
             love for clean code, I strive to create projects that are both visually appealing and
-            technically sound. When I&apos;m not coding, you&apos;ll find me photographing nature. I speak
-            Arabic, Spanish and English.
+            technically sound.
           </p>
           <div className={`mt-10 flex flex-wrap gap-3 ${s.align === "center" ? "justify-center" : ""}`}>
             {skills.map((skill) => (

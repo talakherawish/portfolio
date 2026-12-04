@@ -3,28 +3,31 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 
-export const skills = [
-  "Python",
-  "Java",
-  "JavaScript",
-  "SQL",
-  "PHP",
-  "Dart",
-  "HTML & CSS",
-  "Flutter",
-  "REST APIs",
-  "Database Design",
-  "Pandas",
-  "NumPy",
-  "Scikit-learn",
-  "Prompt Engineering",
-  "Software Testing",
-  "Data Structures",
-  "OOP",
-  "UI/UX Design",
-  "Git",
-  "Jira",
+/**
+ * Skills, grouped the way Tala would introduce them rather than listed in a
+ * table. Each group keeps its own order; `skills` stays a flat list for the
+ * playground.
+ */
+export const skillGroups = [
+  {
+    label: "Languages",
+    items: ["Python", "Java", "JavaScript", "Dart", "PHP", "SQL", "HTML & CSS"],
+  },
+  {
+    label: "Building",
+    items: ["Flutter", "REST APIs", "Database Design", "OOP", "Data Structures", "Software Testing"],
+  },
+  {
+    label: "Data & AI",
+    items: ["Pandas", "NumPy", "Scikit-learn", "Prompt Engineering"],
+  },
+  {
+    label: "Craft & tools",
+    items: ["UI/UX Design", "Git", "Jira"],
+  },
 ];
+
+export const skills = skillGroups.flatMap((g) => g.items);
 
 export default function About() {
   const ref = useRef(null);
@@ -49,28 +52,41 @@ export default function About() {
             I enjoy creating and designing digital experiences.
           </p>
 
-          <div className="mt-12 grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-6 text-lg leading-relaxed md:grid-cols-2">
-            <p className="dropcap">
-              I&apos;m a passionate Computer Science student at Birzeit
-              University, graduating in January 2027. With a keen eye for
-              detail and a love for clean code, I strive to create projects
-              that are both visually appealing and technically sound.
-            </p>
-            <p>
-              When I&apos;m not coding, you&apos;ll find me photographing
-              nature. I speak Arabic, Spanish and English.
-            </p>
-          </div>
+          <p className="mt-12 max-w-[62ch] text-lg leading-relaxed">
+            I&apos;m a passionate Computer Science student at Birzeit
+            University, graduating in January 2027. With a keen eye for detail
+            and a love for clean code, I strive to create projects that are
+            both visually appealing and technically sound.
+          </p>
         </motion.div>
 
-        <h3 className="text-title lg:col-span-3 lg:pt-4">Skills</h3>
-        <ul className="grid grid-cols-2 gap-x-[var(--gap-columns)] border-t border-ink sm:grid-cols-3 lg:col-span-9 lg:grid-cols-4">
-          {skills.map((skill) => (
-            <li key={skill} className="border-b border-rule py-3 text-[15px] text-ink-2">
-              {skill}
-            </li>
+        <h3 className="text-title lg:col-span-3 lg:pt-1">Skills</h3>
+
+        {/* Grouped, not tabulated: a quiet label, then the names as hairline tags */}
+        <motion.div
+          className="lg:col-span-9"
+          initial={{ opacity: 0, y: 16 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {skillGroups.map((group) => (
+            <div
+              key={group.label}
+              className="grid grid-cols-1 gap-y-3 py-5 first:pt-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-[var(--gap-columns)]"
+            >
+              <p className="hand text-xl leading-none text-muted sm:pt-1.5">
+                {group.label}
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {group.items.map((skill) => (
+                  <li key={skill} className="tag">
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </motion.div>
       </div>
     </section>
   );

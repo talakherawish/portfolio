@@ -197,6 +197,26 @@ p {
   padding-inline: var(--gutter);
 }
 
+/*
+ * The floating top line. No bar, no rule, no fill: just the top of the sky
+ * going soft, fading to nothing, so the clock and the links stay readable
+ * over whatever scrolls past underneath them.
+ */
+.float-top::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 140px;
+  pointer-events: none;
+  /* --sky-top is the live colour at the top of the sky, set by LiveSky */
+  background: var(--sky-top, transparent);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 100%);
+  transition: background-color 0.8s ease;
+}
+
 /* The handwriting: one weight, never faked bold, a touch tighter */
 .hand {
   font-family: var(--font-hand);
@@ -227,18 +247,69 @@ p {
   border-top: 1px solid var(--color-rule);
 }
 
-/* The wall-text drop cap, in the slate signal */
-.dropcap::first-letter {
-  float: left;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 3.4em;
-  line-height: 0.8;
-  padding: 0.08em 0.1em 0 0;
-  color: var(--color-accent);
+/* Skill tags: hairline capsules, grouped instead of tabulated */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--color-ink-2);
+  transition:
+    border-color 220ms var(--ease-out),
+    color 220ms var(--ease-out);
+}
+.tag:hover {
+  border-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  color: var(--color-ink);
 }
 
-/* The one control: a hairline outline in ink that fills on hover */
+/*
+ * The page's call to action: a line of display type over a hairline rule,
+ * with an arrow that steps forward on hover. No box, no filled slab.
+ */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.0625rem, 0.4vw + 1rem, 1.3125rem);
+  letter-spacing: -0.012em;
+}
+.cta-label {
+  position: relative;
+  padding-bottom: 0.22em;
+}
+.cta-label::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.32;
+  transition: opacity 280ms var(--ease-out);
+}
+.cta:hover .cta-label::after {
+  opacity: 1;
+}
+.cta-arrow {
+  flex: none;
+  transition: transform 360ms var(--ease-out);
+}
+.cta:hover .cta-arrow {
+  transform: translateX(5px);
+}
+.cta:active .cta-arrow {
+  transform: translateX(2px);
+}
+
+/* The one boxed control, kept for small inline choices */
 .btn {
   display: inline-flex;
   align-items: center;

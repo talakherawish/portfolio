@@ -30,7 +30,7 @@ export default function Volunteering() {
             <p className="mt-6 text-[17px] text-ink">
               YES Alumni Steering Committee Member, AMIDEAST
             </p>
-            <p className="dropcap mt-4 max-w-[60ch] text-lg leading-relaxed text-ink-2">
+            <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-ink-2">
               Organize community volunteer initiatives and fundraising events
               for families in need across Palestine, lead national cultural and
               education-focused projects, and represent the alumni network in
@@ -39,27 +39,23 @@ export default function Volunteering() {
           </div>
         </motion.div>
 
-        {/* The LinkedIn post, matted like a print */}
-        <motion.figure
+        {/* The LinkedIn post itself, nothing around it but rounded corners */}
+        <motion.div
           className="lg:col-span-5 lg:col-start-8"
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="stock p-3 sm:p-4">
+          <div className="overflow-hidden rounded-2xl">
             <iframe
               src="https://www.linkedin.com/embed/feed/update/urn:li:share:7414630795639840769"
-              className="block h-full w-full bg-card"
+              className="block w-full rounded-2xl border-0"
               style={{ minHeight: 540 }}
-              frameBorder="0"
               allowFullScreen
               title="LinkedIn post"
             />
           </div>
-          <figcaption className="mt-3 text-sm text-muted">
-            The post on LinkedIn
-          </figcaption>
-        </motion.figure>
+        </motion.div>
       </div>
     </section>
   );

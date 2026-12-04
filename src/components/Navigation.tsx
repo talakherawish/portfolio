@@ -30,12 +30,15 @@ export default function Navigation() {
 
   return (
     <>
-      {/* The bar: Tala’s clock on the left, a few links on the right. It sits
-          on the hero and scrolls away; the menu button stays. */}
-      <header className="on-sky absolute inset-x-0 top-0 z-50">
-        <div className="container-page flex min-h-20 items-center justify-between gap-6 pr-20 sm:pr-24">
-          <LocalClock />
-          <nav aria-label="Sections" className="hidden items-center gap-8 lg:flex">
+      {/* Tala’s clock and the few links float at the top of the sky the whole
+          way down: no bar, no backdrop, nothing holding them. Only the words
+          themselves take the pointer, so the page scrolls straight through. */}
+      <header className="float-top on-sky pointer-events-none fixed inset-x-0 top-0 z-50">
+        <div className="container-page relative z-10 flex min-h-20 items-center justify-between gap-6 pr-20 sm:pr-24">
+          <div className="pointer-events-auto">
+            <LocalClock />
+          </div>
+          <nav aria-label="Sections" className="pointer-events-auto hidden items-center gap-8 lg:flex">
             {navLinks
               .filter((link) => barLinks.includes(link.href))
               .map((link) => (

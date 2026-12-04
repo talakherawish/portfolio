@@ -43,9 +43,10 @@ interface LiveSkyProps {
 }
 
 // Camera: elevation of the bottom edge of the screen at the top of the page,
-// and at the bottom of the page (just below the horizon).
+// and at the bottom of the page. It stops just above the horizon: drop below
+// it and the last screenful ends on a flat, empty band of ground.
 const BOTTOM_ELEV_START = 12;
-const BOTTOM_ELEV_END = -2;
+const BOTTOM_ELEV_END = 1.5;
 // The camera faces a little west of south, so the midday sun sits to the
 // left of the hero heading instead of right behind it.
 const BASE_YAW = 18;
@@ -266,6 +267,12 @@ export default function LiveSky({
         const sky = mix(colors.mid, colors.zenith, 0.35);
         const cloud = mix(colors.cloudShade, colors.cloudLit, 0.6);
         setTheme(astro.sunAlt, luminance(mix(sky, cloud, atm.cover * 0.5)));
+        // The colour at the very top of the screen, handed to CSS so the
+        // floating clock and links sit on the sky's own colour rather than a bar
+        root.style.setProperty(
+          "--sky-top",
+          rgba(mix(colors.zenith, cloud, atm.cover * 0.45), 0.82),
+        );
       }
       const daylight = smoothstep(-6, 8, astro.sunAlt);
       const flash = precip.flash(wx.thunder, now, !reduced);
@@ -324,6 +331,7 @@ export default function LiveSky({
       motionQuery.removeEventListener("change", onMotionChange);
       sky?.dispose();
       precipCanvas.style.background = "";
+      root.style.removeProperty("--sky-top");
       delete root.dataset.sky;
     };
   }, [skyTimeParam, skySpeedParam, lat, lon, timeZone]);

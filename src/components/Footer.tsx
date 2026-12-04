@@ -42,7 +42,7 @@ export default function Footer() {
     <footer
       id="connect"
       ref={ref}
-      className="on-sky pt-[var(--section-gap)] pb-10"
+      className="on-sky pt-[var(--section-gap)] pb-8"
     >
       {/* A letter close: the invitation, the ways in, Tala’s signature */}
       <div className="container-page grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-12 lg:grid-cols-12 lg:items-end">
@@ -85,7 +85,7 @@ export default function Footer() {
         </motion.ul>
       </div>
 
-      <div className="container-page mt-[var(--section-gap-s)]">
+      <div className="container-page mt-20">
         <p className="border-t border-ink/20 pt-6 text-sm text-ink-2">
           &copy; {new Date().getFullYear()} Tala Kherawish
         </p>

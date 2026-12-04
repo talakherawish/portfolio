@@ -11,7 +11,7 @@ import { projects, type Project } from "@/components/projects-data";
  * hold on touch screens) offers Open, View and Refresh.
  */
 
-export const shortTitle = (p: Project) => p.title.split(" — ")[0];
+export const shortTitle = (p: Project) => p.short ?? p.title.split("—")[0].trim();
 
 export function FolderIcon({ p, color }: { p: Project; color: string }) {
   const back = `color-mix(in srgb, ${color} 78%, black)`;
@@ -21,17 +21,24 @@ export function FolderIcon({ p, color }: { p: Project; color: string }) {
       <svg className="absolute inset-0" viewBox="0 0 96 78" aria-hidden>
         <path d="M6 2h24a4 4 0 0 1 3 1.4L39 10h51a6 6 0 0 1 6 6v56a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill={back} />
       </svg>
-      {/* The project peeking out: a screenshot, or a sheet of paper */}
-      <div className="absolute top-[8px] right-[11px] left-[11px] h-[60px] overflow-hidden rounded-[3px] bg-ui-paper shadow-sm transition-transform duration-200 group-hover:-translate-y-2">
-        {p.images.length > 0 ? (
-          <Image src={p.images[0]} alt="" fill sizes="112px" className="object-cover" draggable={false} />
-        ) : (
-          <div className="space-y-1.5 p-2">
-            {[100, 80, 90, 60].map((w, i) => (
-              <div key={i} className="h-[3px] rounded bg-ui-rule" style={{ width: `${w}%` }} />
-            ))}
-          </div>
-        )}
+      {/* The project peeking out: a screenshot, or a sheet of paper. It carries
+          the shared layout id, so opening the project lifts this very sheet out
+          of the folder and grows it into the window — and puts it back after. */}
+      <div className="absolute top-[8px] right-[11px] left-[11px] h-[60px] transition-transform duration-200 group-hover:-translate-y-2">
+        <motion.div
+          layoutId={`shot-${p.id}`}
+          className="relative h-full w-full overflow-hidden rounded-[3px] bg-ui-paper shadow-sm"
+        >
+          {p.images.length > 0 ? (
+            <Image src={p.images[0]} alt="" fill sizes="112px" className="object-cover" draggable={false} />
+          ) : (
+            <div className="space-y-1.5 p-2">
+              {[100, 80, 90, 60].map((w, i) => (
+                <div key={i} className="h-[3px] rounded bg-ui-rule" style={{ width: `${w}%` }} />
+              ))}
+            </div>
+          )}
+        </motion.div>
       </div>
       {/* Front flap */}
       <svg className="absolute inset-0" viewBox="0 0 96 78" aria-hidden>
@@ -96,7 +103,9 @@ export function ProjectDesktop({
 
   return (
     <div className="relative select-none">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] content-start gap-y-6">
+      {/* auto-fit, not auto-fill: the columns that hold folders share the full
+          width evenly, instead of leaving an empty track at the end of a row */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(136px,1fr))] content-start gap-y-8">
         {projects.map((p) => {
           const isSel = selected === p.id;
           return (
@@ -129,8 +138,9 @@ export function ProjectDesktop({
               background={isSel ? "rgba(255,255,255,0.18)" : undefined}
             >
               <FolderIcon p={p} color={folderColor} />
+              {/* two lines of room either way, so every folder is the same height */}
               <span
-                className={`hand line-clamp-2 rounded px-1.5 text-center leading-tight ${isSel ? "text-ui-paper" : "text-ink"}`}
+                className={`hand line-clamp-2 min-h-[2.4em] rounded px-1.5 text-center leading-[1.2] ${isSel ? "text-ui-paper" : "text-ink"}`}
                 style={{ fontSize: labelSize, background: isSel ? highlight : undefined }}
               >
                 {shortTitle(p)}

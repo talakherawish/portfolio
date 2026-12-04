@@ -87,8 +87,22 @@ export default function Hero() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.6 }}
         >
-          <a href="#projects" className="btn">
-            See my projects
+          <a href="#projects" className="cta">
+            <span className="cta-label">See my projects</span>
+            <svg
+              aria-hidden="true"
+              className="cta-arrow"
+              width="22"
+              height="10"
+              viewBox="0 0 22 10"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M0 5h20M16 1l4 4-4 4" />
+            </svg>
           </a>
           <a href="mailto:talakherawish@gmail.com" className="link">
             Email me

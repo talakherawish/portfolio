@@ -58,14 +58,17 @@ function ProjectCard({
 }) {
   return (
     <motion.div
-      className="stock group cursor-pointer overflow-hidden"
-      whileHover={{ scale: 1.02 }}
+      className="stock group flex h-full cursor-pointer flex-col overflow-hidden"
+      whileHover={{ y: -4 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
       onClick={onOpen}
-      layout
-      layoutId={`card-${project.id}`}
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
+      {/* The picture carries the shared layout id: it is the thing that grows
+          into the window and shrinks back into the card */}
+      <motion.div
+        layoutId={`shot-${project.id}`}
+        className="relative aspect-[4/3] overflow-hidden"
+      >
         {project.images.length > 0 ? (
           <Image
             src={project.images[0]}
@@ -85,7 +88,7 @@ function ProjectCard({
             </span>
           </div>
         )}
-      </div>
+      </motion.div>
       <div className="px-6 py-5">
         <div className="flex items-center justify-between">
           <h3 className="text-title">
@@ -150,24 +153,27 @@ export function ProjectModal({
   }, [handleKeyDown]);
 
   return (
-    <motion.div
-      className="fixed inset-0 z-[70] flex items-center justify-center px-4"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-    >
+    // No animation of its own: it is here so AnimatePresence waits for the
+    // backdrop and the window to finish leaving.
+    <motion.div className="fixed inset-0 z-[70] flex items-center justify-center px-4">
       {/* Backdrop */}
-      <div
+      <motion.div
         className="absolute inset-0 bg-ink/40"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.25 }}
         onClick={onClose}
       />
 
-      {/* Modal */}
+      {/* The window. It has no transform of its own, so the picture inside can
+          travel cleanly from the card it came from and back again. */}
       <motion.div
         className="stock relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto"
-        layoutId={`card-${project.id}`}
-        transition={{ type: "spring", damping: 30, stiffness: 300 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
       >
         {/* Close button */}
         <button
@@ -187,9 +193,13 @@ export function ProjectModal({
           </svg>
         </button>
 
-        {/* Image carousel */}
+        {/* Image carousel — the same picture that was in the card, grown */}
         {project.images.length > 0 && (
-          <div className="relative aspect-[16/10] overflow-hidden">
+          <motion.div
+            layoutId={`shot-${project.id}`}
+            transition={{ type: "spring", damping: 32, stiffness: 320 }}
+            className="relative aspect-[16/10] overflow-hidden"
+          >
             <Image
               src={project.images[currentImage]}
               alt={`${project.title} screenshot ${currentImage + 1}`}
@@ -214,16 +224,18 @@ export function ProjectModal({
                 ))}
               </div>
             )}
-          </div>
+          </motion.div>
         )}
 
         {/* Content */}
         <div className="p-8 sm:p-10">
           <h3 className="text-[length:var(--text-display-s)] font-light leading-[1.05]">{project.title}</h3>
 
-          <p className="mt-5 text-lg leading-relaxed text-ink-2">
-            {project.description}
-          </p>
+          <div className="mt-5 space-y-4 text-lg leading-relaxed text-ink-2">
+            {project.description.split("\n\n").map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
 
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-t border-rule pt-4">
             {project.technologies.map((tech) => (
@@ -243,9 +255,23 @@ export function ProjectModal({
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn"
+                  className="cta"
                 >
-                  View Live
+                  <span className="cta-label">View live</span>
+                  <svg
+                    aria-hidden="true"
+                    className="cta-arrow"
+                    width="22"
+                    height="10"
+                    viewBox="0 0 22 10"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M0 5h20M16 1l4 4-4 4" />
+                  </svg>
                 </a>
               )}
               {project.github && (

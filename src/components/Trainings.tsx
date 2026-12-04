@@ -108,7 +108,13 @@ export default function Trainings() {
         >
           {trainings.map((item, i) => (
             <li key={i} className="flex w-72 shrink-0 snap-start sm:w-80">
-              <div className="stock stock-frame group relative flex w-full flex-col p-8 transition-transform duration-300 ease-out hover:-translate-y-1">
+              {/* While its window is open the card steps aside, so there is
+                  never a faded copy of it sitting behind the window */}
+              <div
+                className={`stock stock-frame group relative flex w-full flex-col p-8 transition-[transform,opacity] duration-300 ease-out hover:-translate-y-1 ${
+                  selected === i ? "opacity-0" : "opacity-100"
+                }`}
+              >
                 <h3 className="text-title leading-snug">{item.title}</h3>
                 <p className="mt-auto pt-10 text-[15px] text-ink-2">
                   {item.organization}
