@@ -26,6 +26,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:pages
+        env:
+          # Address of a deployment with the /api/visitors route (e.g. on
+          # Vercel), set under Settings → Secrets and variables → Actions →
+          # Variables. Unset, the Pages site shows no visitor count.
+          NEXT_PUBLIC_COUNTER_URL: ${{ vars.COUNTER_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

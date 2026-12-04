@@ -2,10 +2,11 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { STATIC_SITE } from "@/lib/site";
+import { COUNTER_URL, HAS_COUNTER } from "@/lib/site";
 
 const CONSENT_KEY = "visit-consent"; // "yes" | "no"
 const COUNTED_COOKIE = "counted=1";
+const API = `${COUNTER_URL}/api/visitors`;
 
 function alreadyCounted() {
   return document.cookie.split("; ").includes(COUNTED_COOKIE);
@@ -20,9 +21,21 @@ export default function VisitorCount({ children }: Props) {
   const [count, setCount] = useState<number | null>(null);
   const [showBanner, setShowBanner] = useState(false);
 
+  const countMe = () => {
+    fetch(API, { method: "POST" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (typeof data.count === "number") {
+          setCount(data.count);
+          document.cookie = `${COUNTED_COOKIE}; max-age=31536000; path=/; samesite=lax`;
+        }
+      })
+      .catch(() => {});
+  };
+
   useEffect(() => {
-    // The GitHub Pages copy has no server to count with, so skip the count and banner
-    if (STATIC_SITE) return;
+    // Nowhere to count (a static copy with no counter set up): no count, no banner
+    if (!HAS_COUNTER) return;
 
     const consent = localStorage.getItem(CONSENT_KEY);
 
@@ -30,7 +43,7 @@ export default function VisitorCount({ children }: Props) {
       // consented earlier but cookie expired — count again silently
       countMe();
     } else {
-      fetch("/api/visitors")
+      fetch(API)
         .then((res) => res.json())
         .then((data) => setCount(typeof data.count === "number" ? data.count : null))
         .catch(() => setCount(null));
@@ -41,18 +54,6 @@ export default function VisitorCount({ children }: Props) {
       return () => clearTimeout(t);
     }
   }, []);
-
-  const countMe = () => {
-    fetch("/api/visitors", { method: "POST" })
-      .then((res) => res.json())
-      .then((data) => {
-        if (typeof data.count === "number") {
-          setCount(data.count);
-          document.cookie = `${COUNTED_COOKIE}; max-age=31536000; path=/; samesite=lax`;
-        }
-      })
-      .catch(() => {});
-  };
 
   const accept = () => {
     localStorage.setItem(CONSENT_KEY, "yes");
