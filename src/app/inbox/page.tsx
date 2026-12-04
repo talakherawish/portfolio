@@ -68,7 +68,7 @@ export default function Inbox() {
         className="fixed inset-0 -z-10"
         style={{
           background:
-            "linear-gradient(180deg, #dce8fc 0%, #e4eefb 40%, #f0f5fe 100%)",
+            "linear-gradient(180deg, var(--color-letter) 0%, var(--color-letter-mid) 40%, var(--color-letter-light) 100%)",
         }}
       />
 
@@ -124,7 +124,7 @@ export default function Inbox() {
           <div className="mt-10 space-y-3">
             {messages.length === 0 && (
               <p className="text-sm text-slate-500">
-                Nothing yet — the phone is waiting for its first ring.
+                Nothing yet. The phone is waiting for its first ring.
               </p>
             )}
             {messages.map((m, i) => (

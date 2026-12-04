@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import Gallery from "@/components/Gallery";
 
 export const skills = [
   "Python",
@@ -32,51 +31,47 @@ export default function About() {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section id="about" className="py-32 px-6">
-      <div ref={ref} className="relative mx-auto max-w-2xl text-center">
-        <motion.h2
-          className="text-4xl font-bold text-slate-800"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-        >
-          About Me
-        </motion.h2>
-
-        <motion.p
-          className="mt-8 text-lg leading-relaxed text-slate-600"
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
-        >
-          I&apos;m a passionate Computer Science student at Birzeit University,
-          graduating in January 2027. I enjoy
-          creating and designing digital experiences. With a keen eye for detail
-          and a love for clean code, I strive to create projects that are both
-          visually appealing and technically sound. When I&apos;m not coding,
-          you&apos;ll find me photographing nature. I speak Arabic, Spanish and
-          English.
-        </motion.p>
+    <section id="about" className="on-sky py-[var(--section-gap)]">
+      <div
+        ref={ref}
+        className="container-page grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-12 lg:grid-cols-12"
+      >
+        <h2 className="text-section lg:col-span-3">About Me</h2>
 
         <motion.div
-          className="mt-10 flex flex-wrap justify-center gap-3"
+          className="lg:col-span-9"
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.4, ease: "easeOut" }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          {skills.map((skill) => (
-            <span
-              key={skill}
-              className="rounded-full border border-slate-200 bg-white/50 px-4 py-1.5 text-sm text-slate-600 backdrop-blur-sm"
-            >
-              {skill}
-            </span>
-          ))}
-        </motion.div>
-      </div>
+          {/* One sentence of Tala’s, set as the statement */}
+          <p className="max-w-[22ch] font-display text-display-s font-light leading-[1.08] tracking-[-0.022em] text-ink [font-variation-settings:'SOFT'_100]">
+            I enjoy creating and designing digital experiences.
+          </p>
 
-      {/* Gallery embedded below About content */}
-      <Gallery />
+          <div className="mt-12 grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-6 text-lg leading-relaxed md:grid-cols-2">
+            <p className="dropcap">
+              I&apos;m a passionate Computer Science student at Birzeit
+              University, graduating in January 2027. With a keen eye for
+              detail and a love for clean code, I strive to create projects
+              that are both visually appealing and technically sound.
+            </p>
+            <p>
+              When I&apos;m not coding, you&apos;ll find me photographing
+              nature. I speak Arabic, Spanish and English.
+            </p>
+          </div>
+        </motion.div>
+
+        <h3 className="text-title lg:col-span-3 lg:pt-4">Skills</h3>
+        <ul className="grid grid-cols-2 gap-x-[var(--gap-columns)] border-t border-ink sm:grid-cols-3 lg:col-span-9 lg:grid-cols-4">
+          {skills.map((skill) => (
+            <li key={skill} className="border-b border-rule py-3 text-[15px] text-ink-2">
+              {skill}
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

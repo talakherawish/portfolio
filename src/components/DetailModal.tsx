@@ -46,35 +46,37 @@ export default function DetailModal({
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-md"
+        className="absolute inset-0 bg-ink/40"
         onClick={onClose}
       />
 
       {/* Zoomed card */}
       <motion.div
-        className="relative z-10 w-full max-w-lg rounded-2xl bg-white/95 p-8 shadow-2xl backdrop-blur-xl"
+        className="stock stock-frame relative z-10 w-full max-w-xl p-10 sm:p-12"
         layoutId={layoutId}
         transition={{ type: "spring", damping: 30, stiffness: 300 }}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-red-400 text-white shadow-md transition-colors hover:bg-red-500"
+          className="absolute top-5 right-5 z-10 flex h-11 w-11 items-center justify-center rounded-[3px] border border-ink/30 bg-card text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
           aria-label="Close"
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M1 1l12 12M13 1L1 13" />
           </svg>
         </button>
 
-        <p className="text-sm font-medium text-slate-500">{item.date}</p>
-        <h3 className="mt-1 text-2xl font-bold text-slate-800">
+        <p className="pr-12 text-sm tabular-nums text-muted">{item.date}</p>
+        <h3 className="mt-3 pr-12 text-[length:var(--text-display-s)] font-light leading-[1.05]">
           {item.title}
         </h3>
-        <p className="mt-1 text-sm font-medium text-slate-500">
+        <p className="mt-3 text-[15px] text-ink-2">
           {item.organization}
-          {item.location ? ` — ${item.location}` : ""}
+          {item.location ? `, ${item.location}` : ""}
         </p>
-        <p className="mt-4 leading-relaxed text-slate-600">{item.description}</p>
+        <p className="mt-6 border-t border-rule pt-6 text-lg leading-relaxed text-ink-2">
+          {item.description}
+        </p>
       </motion.div>
     </motion.div>
   );

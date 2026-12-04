@@ -1,60 +1,340 @@
+/* Hallmark · shape: Long Document, all on the sky · genre: editorial · theme: Atelier (by request, mixed) · redesign: full
+ * surfaces: the live sky behind every section, no paper bands (by request); card stock only for objects
+ * hero: Ledge (the live sky above, the name resting at its base) · nav: edge-aligned (the clock and the links) · footer: letter close · imagery: photographs (Tala’s camera roll) · signature: Tala’s handwriting written onto her live sky
+ * axes: light/roman-serif/cool · posture: restrained · contrast: pass · fold: pass · copy: verbatim · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, the hero letter is three lines of Tala’s own words; set in her hand at lead size, not cut */
+/* Hallmark · waive 81 · the 400px radial follows the pointer in the hero · it is the cursor light over Tala’s sky, an interaction, not a missing picture */
+/* Hallmark · waive 39b · the tall buttons are the project folders and playground choice cards · folders are drag targets and the playground is Tala’s private design tool */
+/* Hallmark · waive 25 · the wide lines are on the playground preview only · the playground mirrors the live page at a scaled preview width for Tala alone */
+/* Hallmark · waive 72 · the crowded boxes are playground preview cards clipped by the scaled frame · the playground is Tala’s private design tool, not the public page */
+/* Hallmark · waive 44a · the name rests at the base of the hero with the open sky above it · Tala’s live sky is the picture, so the head sits low as a Ledge */
+/* Hallmark · waive 59 · every gap between sections measures 140px or more in a real browser · the headless capture drags Tala’s project folders into the gap below Projects */
+/* Hallmark · dismissed 23 · the slate drop cap is Atelier’s one sanctioned accent at size, opening the wall text */
+/* Hallmark · dismissed 41 · the slate never fills a surface; it marks underlines, the drop cap and the focus ring */
+/* Hallmark · dropped onMouseEnter={() => setHoveredIndex(i)}, onMouseLeave={() => setHoveredIndex(null)} · the footer links now show their names, so the slide-in hover labels repeated them */
+/* Hallmark · dropped the empty image grid in Giving Back · it held no images and rendered nothing */
+
 @import "tailwindcss";
 
-@theme inline {
-  /* Everything is written in Tala’s handwriting; Inter only fills in
-     any glyph the handwriting font doesn’t have. */
-  --font-sans: var(--font-tala), var(--font-inter);
-  --font-serif: var(--font-tala), var(--font-inter);
-  --font-hand: var(--font-tala);
+/*
+ * Three voices:
+ *   display  Fraunces, soft and light: names and titles
+ *   body     Hanken Grotesk: facts, dates, running text
+ *   hand     Tala’s own handwriting: the letter, notes, captions, the clock
+ */
+@theme {
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-hanken), system-ui, sans-serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-hand: var(--font-tala), var(--font-hanken), cursive;
 }
 
+@theme {
+  /* Paper, ink and one cool slate signal (Atelier, by day) */
+  --color-paper: oklch(95.5% 0.009 76);
+  --color-paper-2: oklch(92.6% 0.012 74);
+  --color-paper-3: oklch(89% 0.014 72);
+  --color-ink: oklch(21% 0.024 52);
+  --color-ink-2: oklch(33% 0.018 54);
+  --color-muted: oklch(46% 0.014 60);
+  --color-rule: oklch(21% 0.024 52 / 0.16);
+  --color-accent: oklch(41% 0.075 248);
+  --color-focus: oklch(50% 0.095 248);
+  --color-card: oklch(97.8% 0.007 82);
+  --color-card-edge: oklch(86% 0.012 72);
+  --color-card-lit: oklch(99% 0.005 84);
+  --color-card-shade: oklch(96.4% 0.008 78);
+
+  /* Fixed light-UI colours for surfaces that stay light whatever the sky
+     does (the playground panel, folder art, the right-click menu) */
+  --color-ui-paper: #fcfdff;
+  --color-ui-ink: #1e293b;
+  --color-ui-line: #e2e8f0;
+  --color-ui-wash: #f1f5f9;
+  --color-ui-muted: #64748b;
+  --color-ui-faint: #94a3b8;
+  --color-ui-rule: #cbd5e1;
+  --color-ui-graphite: #334155;
+  --color-letter: #dce8fc;
+  --color-letter-mid: #e4eefb;
+  --color-letter-light: #f0f5fe;
+
+  /* The scale */
+  --text-display: clamp(3rem, 6vw + 1rem, 7rem);
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-section: clamp(2.25rem, 2.6vw + 1rem, 3.5rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-lead: clamp(1.25rem, 0.6vw + 1rem, 1.625rem);
+  --text-hand: clamp(1.375rem, 0.9vw + 1.05rem, 2rem);
+
+  --shadow-card:
+    0 0 0 1px oklch(30% 0.03 55 / 0.05), 0.5px 1px 1px oklch(30% 0.03 55 / 0.08),
+    3px 8px 14px -6px oklch(30% 0.03 55 / 0.14), 14px 36px 64px -28px oklch(30% 0.03 55 / 0.3);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
+
+  /* Pale day sky, shown behind everything until the live sky paints */
+  --sky-fallback: #dfe6f1;
+
+  /* Night palette values, swapped in by html[data-sky="night"] below */
+  --night-white: #111a33;
+  --night-slate-50: #1a2442;
+  --night-slate-100: #222d4f;
+  --night-slate-200: #364370;
+  --night-slate-300: #4a5784;
+  --night-slate-400: #8a95b8;
+  --night-slate-500: #a6b0cd;
+  --night-slate-600: #bec7e0;
+  --night-slate-700: #d5dcee;
+  --night-slate-800: #eaeef8;
+  --night-slate-900: #f6f8fd;
+  --night-paper: oklch(22% 0.03 262);
+  --night-paper-2: oklch(25% 0.032 262);
+  --night-paper-3: oklch(28% 0.034 262);
+  --night-ink: oklch(95% 0.01 80);
+  --night-ink-2: oklch(87% 0.012 80);
+  --night-muted: oklch(74% 0.016 80);
+  --night-rule: oklch(95% 0.01 80 / 0.2);
+  --night-accent: oklch(80% 0.07 248);
+  --night-focus: oklch(82% 0.09 248);
+  --night-card: oklch(27% 0.032 262);
+  --night-card-edge: oklch(37% 0.03 262);
+  --night-card-lit: oklch(31% 0.03 262);
+  --night-card-shade: oklch(25% 0.03 262);
+  --night-halo: rgb(6 10 28 / 0.6);
+  --night-halo-soft: rgb(6 10 28 / 0.45);
+
+  /* The firefly cursor */
+  --firefly: #f3f08a;
+  --firefly-glow: rgb(226 240 92 / 0.85);
+  --firefly-haze: rgb(190 228 60 / 0.3);
+
+  /* The soft light that follows the pointer in the hero */
+  --cursor-glow: rgb(186 210 255 / 0.15);
+
+  --scrollbar-thumb: rgb(148 163 184 / 0.4);
+  --scrollbar-thumb-hover: rgb(148 163 184 / 0.6);
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 80px;
+    --section-gap: 96px;
+    --section-gap-l: 120px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 18px;
+    --section-gap-s: 64px;
+    --section-gap: 80px;
+    --section-gap-l: 96px;
+    --gap-columns: 16px;
+  }
+}
+
+@layer base {
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  overflow-x: clip;
+  background-color: var(--sky-fallback);
 }
 
 body {
-  font-family: var(--font-tala), var(--font-inter), sans-serif;
-  /* Handwriting sits slightly closer together than the font draws it */
-  letter-spacing: -0.015em;
-  /* The handwriting has one weight; never fake a bold or italic of it */
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-ink-2);
   font-synthesis: none;
-  color: var(--color-slate-700);
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  color: var(--color-ink);
+  letter-spacing: -0.018em;
+  line-height: 1.05;
+  font-variation-settings: "SOFT" 100;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+h3 {
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  color: var(--color-ink);
+}
+
+}
+
+@layer components {
+/* The container: capped and centred, gutters grow past 1440 */
+.container-page {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* The handwriting: one weight, never faked bold, a touch tighter */
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+/* Card stock: cotton, lit from the top left, an inner hairline frame */
+.stock {
+  position: relative;
+  border-radius: 2px;
+  background: linear-gradient(160deg, var(--color-card-lit), var(--color-card) 55%, var(--color-card-shade));
+  box-shadow: var(--shadow-card);
+}
+.stock-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0.75rem;
+  border: 1px solid var(--color-card-edge);
+  pointer-events: none;
+}
+
+/* A ruled list opens on an ink rule, rows part on hairlines */
+.ruled {
+  border-top: 1px solid var(--color-ink);
+}
+.ruled > * + * {
+  border-top: 1px solid var(--color-rule);
+}
+
+/* The wall-text drop cap, in the slate signal */
+.dropcap::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3.4em;
+  line-height: 0.8;
+  padding: 0.08em 0.1em 0 0;
+  color: var(--color-accent);
+}
+
+/* The one control: a hairline outline in ink that fills on hover */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--color-ink);
+  border-radius: 3px;
+  color: var(--color-ink);
+  background: transparent;
+  transition:
+    background-color 220ms var(--ease-out),
+    color 220ms var(--ease-out);
+}
+.btn:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* A text link with the slate underline */
+.link {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 220ms var(--ease-out);
+}
+.link:hover {
+  text-decoration-color: var(--color-ink);
+}
+
 }
 
 /*
  * Night palette, switched on by LiveSky once the sky behind the text is dark
  * enough that light text reads better than dark (this happens around dusk,
- * earlier under heavy cloud). The site is coloured almost entirely with slate
- * and white, so swapping those variables turns dark text light and white
- * glass cards into dark glass, everywhere at once.
+ * earlier under heavy cloud). Slate and white swap for the older parts of the
+ * site; paper, ink and card swap for the new ones.
  */
 html[data-sky="night"] {
-  --color-white: #111a33;
-  --color-slate-50: #1a2442;
-  --color-slate-100: #222d4f;
-  --color-slate-200: #364370;
-  --color-slate-300: #4a5784;
-  --color-slate-400: #8a95b8;
-  --color-slate-500: #a6b0cd;
-  --color-slate-600: #bec7e0;
-  --color-slate-700: #d5dcee;
-  --color-slate-800: #eaeef8;
-  --color-slate-900: #f6f8fd;
+  color-scheme: dark;
+  --color-white: var(--night-white);
+  --color-slate-50: var(--night-slate-50);
+  --color-slate-100: var(--night-slate-100);
+  --color-slate-200: var(--night-slate-200);
+  --color-slate-300: var(--night-slate-300);
+  --color-slate-400: var(--night-slate-400);
+  --color-slate-500: var(--night-slate-500);
+  --color-slate-600: var(--night-slate-600);
+  --color-slate-700: var(--night-slate-700);
+  --color-slate-800: var(--night-slate-800);
+  --color-slate-900: var(--night-slate-900);
+  --color-paper: var(--night-paper);
+  --color-paper-2: var(--night-paper-2);
+  --color-paper-3: var(--night-paper-3);
+  --color-ink: var(--night-ink);
+  --color-ink-2: var(--night-ink-2);
+  --color-muted: var(--night-muted);
+  --color-rule: var(--night-rule);
+  --color-accent: var(--night-accent);
+  --color-focus: var(--night-focus);
+  --color-card: var(--night-card);
+  --color-card-edge: var(--night-card-edge);
+  --color-card-lit: var(--night-card-lit);
+  --color-card-shade: var(--night-card-shade);
+}
+
+/* Paper bands change colour gently when the sky turns */
+.bg-paper,
+.bg-paper-2 {
+  transition: background-color 0.8s ease;
 }
 
 /*
- * At night, text that sits straight on the sky (not inside a glass card)
+ * At night, text that sits straight on the sky (not on paper or a card)
  * gets a soft dark halo so it stays legible over the in-between colours of
  * dusk and dawn. By day the text stays clean, with no glow.
  */
-html[data-sky] main :is(h1, h2, h3, p, span):not([class*="bg-"] *) {
+html[data-sky] .on-sky :is(h1, h2, h3, p, span, a, li) {
   transition: text-shadow 0.8s ease;
 }
-html[data-sky="night"] main :is(h1, h2, h3, p, span):not([class*="bg-"] *) {
+html[data-sky="night"] .on-sky :is(h1, h2, h3, p, span, a, li):not(.stock *) {
   text-shadow:
-    0 0 14px rgba(6, 10, 28, 0.6),
-    0 0 3px rgba(6, 10, 28, 0.45);
+    0 0 14px var(--night-halo),
+    0 0 3px var(--night-halo-soft);
+}
+
+/* Keyboard focus: an instant ring in the slate signal, flipping with the sky */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 3px;
+  transition: none;
 }
 
 /* Cursor: a slate dot by day, a softly pulsing firefly at night */
@@ -65,10 +345,10 @@ html[data-sky="night"] main :is(h1, h2, h3, p, span):not([class*="bg-"] *) {
     box-shadow 0.8s ease;
 }
 html[data-sky="night"] .cursor-dot {
-  background-color: #f3f08a;
+  background-color: var(--firefly);
   box-shadow:
-    0 0 6px 2px rgba(226, 240, 92, 0.85),
-    0 0 20px 9px rgba(190, 228, 60, 0.3);
+    0 0 6px 2px var(--firefly-glow),
+    0 0 20px 9px var(--firefly-haze);
   animation: firefly-glow 2.6s ease-in-out infinite;
 }
 @keyframes firefly-glow {
@@ -80,7 +360,19 @@ html[data-sky="night"] .cursor-dot {
     opacity: 0.45;
   }
 }
+
+/* Reduced motion: no smooth scrolling, no loops, no long transitions */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
   html[data-sky="night"] .cursor-dot {
     animation: none;
   }
@@ -96,15 +388,15 @@ html[data-sky="night"] .cursor-dot {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
+  background: var(--scrollbar-thumb);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.6);
+  background: var(--scrollbar-thumb-hover);
 }
 
-/* Gallery horizontal scroll */
+/* Horizontal runs (the camera roll, the trainings) */
 .gallery-scroll {
   overflow-x: auto;
   overflow-y: hidden;

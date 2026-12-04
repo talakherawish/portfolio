@@ -22,13 +22,13 @@ export function FolderIcon({ p, color }: { p: Project; color: string }) {
         <path d="M6 2h24a4 4 0 0 1 3 1.4L39 10h51a6 6 0 0 1 6 6v56a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill={back} />
       </svg>
       {/* The project peeking out: a screenshot, or a sheet of paper */}
-      <div className="absolute top-[8px] right-[11px] left-[11px] h-[60px] overflow-hidden rounded-[3px] bg-[#fff] shadow-sm transition-transform duration-200 group-hover:-translate-y-2">
+      <div className="absolute top-[8px] right-[11px] left-[11px] h-[60px] overflow-hidden rounded-[3px] bg-ui-paper shadow-sm transition-transform duration-200 group-hover:-translate-y-2">
         {p.images.length > 0 ? (
           <Image src={p.images[0]} alt="" fill sizes="112px" className="object-cover" draggable={false} />
         ) : (
           <div className="space-y-1.5 p-2">
             {[100, 80, 90, 60].map((w, i) => (
-              <div key={i} className="h-[3px] rounded bg-[#cbd5e1]" style={{ width: `${w}%` }} />
+              <div key={i} className="h-[3px] rounded bg-ui-rule" style={{ width: `${w}%` }} />
             ))}
           </div>
         )}
@@ -46,7 +46,7 @@ export function ProjectDesktop({
   onOpen,
   onMenu,
   folderColor = "#8fb4e0",
-  labelSize = "14px",
+  labelSize = "17px",
   refreshKey = 0,
 }: {
   onOpen: (p: Project) => void;
@@ -124,13 +124,13 @@ export function ProjectDesktop({
               tabIndex={0}
               role="button"
               aria-label={`${p.title}. Double-click to open.`}
-              className="group relative flex w-[130px] cursor-grab touch-none flex-col items-center gap-2 justify-self-center rounded-lg p-2 outline-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-slate-400 active:cursor-grabbing"
+              className="group relative flex w-[130px] cursor-grab touch-none flex-col items-center gap-2 justify-self-center rounded-lg p-2 outline-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-focus active:cursor-grabbing"
               zIndex={top === p.id ? 20 : 1}
               background={isSel ? "rgba(255,255,255,0.18)" : undefined}
             >
               <FolderIcon p={p} color={folderColor} />
               <span
-                className={`line-clamp-2 rounded px-1.5 text-center leading-tight ${isSel ? "text-[#fff]" : "text-slate-800"}`}
+                className={`hand line-clamp-2 rounded px-1.5 text-center leading-tight ${isSel ? "text-ui-paper" : "text-ink"}`}
                 style={{ fontSize: labelSize, background: isSel ? highlight : undefined }}
               >
                 {shortTitle(p)}
@@ -218,7 +218,7 @@ function MenuItem({ children, onClick }: { children: ReactNode; onClick: () => v
   return (
     <button
       onClick={onClick}
-      className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left hover:bg-[#f1f5f9]"
+      className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left hover:bg-ui-wash"
     >
       {children}
     </button>
@@ -275,7 +275,7 @@ export function ContextMenu<V extends string>({
   const SUB_H = keys.length * 32 + 14;
   const viewY = top + 6 + (menu.project ? 39 : 0);
   const subTop = narrow ? 34 : Math.min(-6, window.innerHeight - 8 - SUB_H - viewY);
-  const box = "rounded-xl border border-[#e2e8f0] bg-[#fffffff5] p-1.5 shadow-2xl backdrop-blur-xl";
+  const box = "rounded-xl border border-ui-line bg-ui-paper/96 p-1.5 shadow-2xl backdrop-blur-xl";
   const subStyle: CSSProperties = narrow
     ? { width: SUB, top: subTop, left: 0 }
     : { width: SUB, top: subTop, [subOnLeft ? "right" : "left"]: W - 6 };
@@ -287,7 +287,7 @@ export function ContextMenu<V extends string>({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.12 }}
       onContextMenu={(e) => e.preventDefault()}
-      className={`fixed z-[90] text-[13px] text-[#1e293b] ${box}`}
+      className={`fixed z-[90] text-[13px] text-ui-ink ${box}`}
       style={{ left, top, width: W, fontFamily: "var(--font-inter), system-ui, sans-serif", letterSpacing: 0 }}
     >
       {menu.project && (
@@ -295,13 +295,13 @@ export function ContextMenu<V extends string>({
           <MenuItem onClick={() => { onOpen(menu.project!); onClose(); }}>
             Open “{shortTitle(menu.project)}”
           </MenuItem>
-          <div className="my-1 h-px bg-[#e2e8f0]" />
+          <div className="my-1 h-px bg-ui-line" />
         </>
       )}
       <div className="relative" onMouseEnter={() => setViewOpen(true)} onMouseLeave={() => setViewOpen(false)}>
         <MenuItem onClick={() => setViewOpen((v) => !v)}>
           <span className="flex-1">View</span>
-          <span className="text-[#94a3b8]">›</span>
+          <span className="text-ui-faint">›</span>
         </MenuItem>
         {viewOpen && (
           <div className={`absolute z-10 ${box}`} style={subStyle}>

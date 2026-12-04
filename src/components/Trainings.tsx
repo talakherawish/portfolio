@@ -90,66 +90,42 @@ export default function Trainings() {
   const [selected, setSelected] = useState<number | null>(null);
 
   return (
-    <section id="trainings" className="py-32">
-      <div ref={ref} className="mx-auto max-w-6xl">
-        <motion.h2
-          className="px-6 text-center text-4xl font-bold text-slate-800"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-        >
-          Trainings &amp; Workshops
-        </motion.h2>
+    <section id="trainings" className="on-sky py-[var(--section-gap)]">
+      <div ref={ref}>
+        <div className="container-page grid grid-cols-1 items-end gap-x-[var(--gap-columns)] gap-y-4 lg:grid-cols-12">
+          <h2 className="text-section lg:col-span-6">Trainings &amp; Workshops</h2>
+          <p className="hand text-xl text-muted lg:col-span-5 lg:col-start-8 lg:text-right">
+            Scroll for more, tap a card for details
+          </p>
+        </div>
 
-        {/* Horizontal timeline scroll, newest first */}
-        <motion.div
-          className="mt-16 snap-x snap-mandatory overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          initial={{ opacity: 0, y: 30 }}
+        {/* A run of index cards, newest first, past the container edge */}
+        <motion.ol
+          className="mt-14 flex snap-x snap-mandatory gap-[var(--gap-columns)] overflow-x-auto pt-2 pb-10 pl-[max(var(--gutter),calc((100vw-var(--container))/2+var(--gutter)))] pr-[var(--gutter)] scroll-pl-[max(var(--gutter),calc((100vw-var(--container))/2+var(--gutter)))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="relative flex min-w-max gap-14 px-6">
-            {/* Timeline line through the dots */}
-            <div className="absolute top-[31px] left-0 right-0 h-px bg-slate-300" />
-
-            {trainings.map((item, i) => (
-              <div
-                key={i}
-                className="flex w-64 shrink-0 snap-start flex-col items-center"
-              >
-                <span className="text-sm font-semibold text-slate-500">
-                  {item.year}
-                </span>
-                <div className="relative z-10 mt-1.5 mb-4 h-3 w-3 rounded-full border-2 border-slate-400 bg-white" />
+          {trainings.map((item, i) => (
+            <li key={i} className="flex w-72 shrink-0 snap-start sm:w-80">
+              <div className="stock stock-frame group relative flex w-full flex-col p-8 transition-transform duration-300 ease-out hover:-translate-y-1">
+                <h3 className="text-title leading-snug">{item.title}</h3>
+                <p className="mt-auto pt-10 text-[15px] text-ink-2">
+                  {item.organization}
+                  {item.location ? `, ${item.location}` : ""}
+                </p>
+                <p className="mt-1 text-sm tabular-nums text-muted">{item.date}</p>
+                {/* The whole card opens the details */}
                 <motion.button
                   layoutId={`training-${i}`}
                   onClick={() => setSelected(i)}
-                  className="w-full flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white/50 p-5 text-left backdrop-blur-sm transition-shadow hover:shadow-lg"
-                  whileHover={{ scale: 1.03 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                >
-                  <p className="text-sm font-medium text-slate-500">{item.date}</p>
-                  <h3 className="mt-1 text-base font-semibold leading-snug text-slate-800">
-                    {item.title}
-                  </h3>
-                  <p className="mt-0.5 text-sm font-medium text-slate-500">
-                    {item.organization}
-                    {item.location ? ` — ${item.location}` : ""}
-                  </p>
-                </motion.button>
+                  aria-label={`${item.title}, details`}
+                  className="absolute inset-0 z-10 cursor-pointer"
+                />
               </div>
-            ))}
-          </div>
-        </motion.div>
-
-        <motion.p
-          className="mt-2 px-6 text-center text-xs text-slate-400"
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.7, delay: 0.5 }}
-        >
-          Scroll for more — tap a card for details
-        </motion.p>
+            </li>
+          ))}
+        </motion.ol>
       </div>
 
       <AnimatePresence>

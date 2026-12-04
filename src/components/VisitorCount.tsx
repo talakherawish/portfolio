@@ -79,26 +79,26 @@ export default function VisitorCount({ children }: Props) {
       <AnimatePresence>
         {showBanner && (
           <motion.div
-            className="fixed bottom-5 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/85 p-4 shadow-xl backdrop-blur-md"
+            className="stock fixed bottom-5 left-5 z-[60] w-[calc(100%-2.5rem)] max-w-sm p-5"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 40 }}
             transition={{ type: "spring", damping: 24, stiffness: 260 }}
           >
-            <p className="text-sm leading-relaxed text-slate-600">
-              One tiny cookie — it only counts you as a visitor, nothing else.
+            <p className="text-[15px] leading-relaxed text-ink-2">
+              One tiny cookie: it only counts you as a visitor, nothing else.
               Count you in?
             </p>
-            <div className="mt-3 flex gap-2">
+            <div className="mt-4 flex items-center gap-5">
               <button
                 onClick={accept}
-                className="rounded-lg bg-slate-700 px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-slate-600"
+                className="btn min-h-11 px-5 text-sm"
               >
                 Count me in
               </button>
               <button
                 onClick={decline}
-                className="rounded-lg border border-slate-200 px-4 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-50"
+                className="link min-h-11 text-sm"
               >
                 No thanks
               </button>

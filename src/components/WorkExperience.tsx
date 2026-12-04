@@ -46,58 +46,51 @@ export default function WorkExperience() {
   const [selected, setSelected] = useState<number | null>(null);
 
   return (
-    <section id="experience" className="py-32 px-6">
-      <div ref={ref} className="mx-auto max-w-5xl">
-        <motion.h2
-          className="text-center text-4xl font-bold text-slate-800"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-        >
-          Work Experience
-        </motion.h2>
+    <section id="experience" className="on-sky py-[var(--section-gap-l)]">
+      <div
+        ref={ref}
+        className="container-page grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-10 lg:grid-cols-12"
+      >
+        <div className="lg:col-span-4">
+          <h2 className="text-section">Work Experience</h2>
+          <p className="hand mt-5 text-xl text-muted">tap a role for details</p>
+        </div>
 
-        <div className="relative mt-16">
-          {/* Timeline line through the dots (desktop rows) */}
-          <div className="absolute top-[31px] left-0 right-0 hidden h-px bg-slate-300 sm:block" />
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {experiences.map((item, i) => (
-              <motion.div
-                key={i}
-                className="flex flex-col items-center"
-                initial={{ opacity: 0, y: 30 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{
-                  duration: 0.6,
-                  delay: 0.2 + i * 0.15,
-                  ease: "easeOut",
-                }}
-              >
-                <span className="text-sm font-semibold text-slate-500">
-                  {item.year}
+        {/* A ruled list: the date, the role, where */}
+        <ol className="border-t border-ink lg:col-span-8">
+          {experiences.map((item, i) => (
+            <motion.li
+              key={i}
+              className="border-b border-rule"
+              initial={{ opacity: 0, y: 16 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.1 + i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="group relative grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-1 py-6 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-baseline">
+                <span className="text-sm tabular-nums text-muted">{item.date}</span>
+                <div>
+                  <h3 className="text-title leading-snug underline decoration-transparent decoration-1 underline-offset-[0.2em] transition-colors group-hover:decoration-accent">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 text-[15px] text-ink-2">
+                    {item.organization}
+                    {item.location ? `, ${item.location}` : ""}
+                  </p>
+                </div>
+                <span aria-hidden="true" className="hidden text-2xl leading-none text-muted transition-transform group-hover:translate-x-1 sm:block">
+                  +
                 </span>
-                <div className="relative z-10 mt-1.5 mb-4 h-3 w-3 rounded-full border-2 border-slate-400 bg-white" />
+                {/* The whole row opens the details */}
                 <motion.button
                   layoutId={`work-${i}`}
                   onClick={() => setSelected(i)}
-                  className="w-full flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white/50 p-5 text-left backdrop-blur-sm transition-shadow hover:shadow-lg"
-                  whileHover={{ scale: 1.03 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                >
-                  <p className="text-sm font-medium text-slate-500">{item.date}</p>
-                  <h3 className="mt-1 text-base font-semibold leading-snug text-slate-800">
-                    {item.title}
-                  </h3>
-                  <p className="mt-0.5 text-sm font-medium text-slate-500">
-                    {item.organization}
-                    {item.location ? ` — ${item.location}` : ""}
-                  </p>
-                </motion.button>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+                  aria-label={`${item.title}, details`}
+                  className="absolute inset-0 cursor-pointer"
+                />
+              </div>
+            </motion.li>
+          ))}
+        </ol>
       </div>
 
       <AnimatePresence>

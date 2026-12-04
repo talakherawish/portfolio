@@ -352,10 +352,10 @@ function GivingBack() {
           Community and Voluntary Work
         </h3>
         <p className="mt-2 text-slate-500" style={{ fontSize: b(14) }}>
-          2021 – Present — Ramallah, West Bank
+          2021 to Present, Ramallah, West Bank
         </p>
         <p className="mt-1 text-slate-700" style={{ fontSize: b(18) }}>
-          YES Alumni Steering Committee Member — AMIDEAST
+          YES Alumni Steering Committee Member, AMIDEAST
         </p>
         <p className="mt-4 text-slate-600" style={{ fontSize: b(16) }}>
           Organize community volunteer initiatives and fundraising events for families in need across
@@ -380,13 +380,13 @@ function ProjectImage({ p, className = "" }: { p: Project; className?: string })
           alt={p.title}
           fill
           quality={85}
-          className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+          className="object-cover"
           sizes="(max-width: 768px) 100vw, 50vw"
         />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-100/40 px-6 text-center">
           <span className="text-2xl leading-tight text-slate-600">{p.title}</span>
-          <span className="text-sm text-slate-400">screenshots coming soon</span>
+          <span className="text-sm text-slate-500">screenshots coming soon</span>
         </div>
       )}
     </div>
@@ -549,7 +549,7 @@ function ProjectsBlock({ layout, onLayout }: { layout: ProjectLayout; onLayout: 
               </div>
             ))}
           </div>
-          <p className="mt-2 text-center text-xs text-slate-400">Scroll sideways for more</p>
+          <p className="mt-2 text-center text-xs text-slate-500">Scroll sideways for more</p>
         </>
       );
       break;
@@ -603,9 +603,9 @@ function ProjectsBlock({ layout, onLayout }: { layout: ProjectLayout; onLayout: 
         transition={{ duration: 0.3 }}
       >
         {body}
-        <p className="mt-4 text-center text-xs text-slate-400">
+        <p className="mt-4 text-center text-xs text-slate-500">
           {layout === "desktop"
-            ? "Drag the folders anywhere · double-click to open · right-click for more"
+            ? "Drag the folders anywhere, double-click to open, right-click for more"
             : "Right-click to change the view"}
         </p>
       </motion.div>
@@ -706,7 +706,7 @@ function Experience({ items, layout, prefix }: { items: ExpItem[]; layout: ExpLa
               ))}
             </div>
           </div>
-          <p className="mt-2 text-center text-xs text-slate-400">Scroll for more — tap a card for details</p>
+          <p className="mt-2 text-center text-xs text-slate-500">Scroll for more, tap a card for details</p>
         </>
       );
       break;
@@ -819,7 +819,7 @@ function Experience({ items, layout, prefix }: { items: ExpItem[]; layout: ExpLa
 /* ------------------------------------------------------------------ */
 
 const ink = "#1e293b";
-const muted = "#64748b";
+const muted = "var(--color-ui-muted)";
 
 function describe(s: Settings) {
   const pct = (n: number) => `${n}%`;
@@ -910,7 +910,7 @@ function Panel({
       <button
         onClick={() => setOpen(true)}
         style={panelStyle}
-        className="fixed top-4 right-4 z-[80] rounded-full bg-[#ffffffee] px-4 py-2 text-sm font-medium shadow-lg"
+        className="fixed top-4 right-4 z-[80] rounded-full bg-ui-paper/93 px-4 py-2 text-sm font-medium shadow-lg"
       >
         Design panel
       </button>
@@ -920,14 +920,14 @@ function Panel({
   return (
     <aside
       style={panelStyle}
-      className="fixed top-4 right-4 bottom-4 z-[80] flex w-80 flex-col overflow-hidden rounded-2xl bg-[#fffffff2] text-[13px] shadow-2xl backdrop-blur-xl"
+      className="fixed top-4 right-4 bottom-4 z-[80] flex w-80 flex-col overflow-hidden rounded-2xl bg-ui-paper/95 text-[13px] shadow-2xl backdrop-blur-xl"
     >
-      <div className="flex items-center justify-between border-b border-[#e2e8f0] px-4 py-3">
+      <div className="flex items-center justify-between border-b border-ui-line px-4 py-3">
         <div>
           <p className="text-sm font-semibold">Playground</p>
           <p className="text-[11px]" style={{ color: muted }}>Only you can see this page</p>
         </div>
-        <button onClick={() => setOpen(false)} className="rounded-md px-2 py-1 text-[#64748b] hover:bg-[#f1f5f9]" aria-label="Hide panel">
+        <button onClick={() => setOpen(false)} className="rounded-md px-2 py-1 text-ui-muted hover:bg-ui-wash" aria-label="Hide panel">
           Hide
         </button>
       </div>
@@ -943,7 +943,7 @@ function Panel({
               ["pg-work", "Work"],
               ["pg-giving", "Giving back"],
             ].map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="rounded-full border border-[#e2e8f0] px-2.5 py-1 hover:bg-[#f1f5f9]">
+              <a key={id} href={`#${id}`} className="rounded-full border border-ui-line px-2.5 py-1 hover:bg-ui-wash">
                 {label}
               </a>
             ))}
@@ -951,13 +951,13 @@ function Panel({
         </Group>
 
         <Group title="Sky">
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#f1f5f9] p-1">
+          <div className="grid grid-cols-3 gap-1 rounded-lg bg-ui-wash p-1">
             {[
               ["Live", null],
               ["Day", "12:00"],
               ["Night", "22:00"],
             ].map(([label, t]) => (
-              <button key={label} onClick={() => setSky(t)} className="rounded-md px-2 py-1 hover:bg-[#fff]">
+              <button key={label} onClick={() => setSky(t)} className="rounded-md px-2 py-1 hover:bg-ui-paper">
                 {label}
               </button>
             ))}
@@ -1003,7 +1003,7 @@ function Panel({
                   aria-label={ACCENTS[k].label}
                   className="h-7 w-7 rounded-full"
                   style={{
-                    background: k === "slate" ? "#94a3b8" : ACCENTS[k].color,
+                    background: k === "slate" ? "var(--color-ui-faint)" : ACCENTS[k].color,
                     outline: s.accent === k ? `2px solid ${ink}` : "none",
                     outlineOffset: 2,
                   }}
@@ -1014,15 +1014,15 @@ function Panel({
         </Group>
       </div>
 
-      <div className="space-y-2 border-t border-[#e2e8f0] px-4 py-3">
-        <button onClick={copy} className="w-full rounded-lg bg-[#1e293b] py-2.5 text-sm font-medium text-[#fff] hover:bg-[#334155]">
+      <div className="space-y-2 border-t border-ui-line px-4 py-3">
+        <button onClick={copy} className="w-full rounded-lg bg-ui-ink py-2.5 text-sm font-medium text-ui-paper hover:bg-ui-graphite">
           {copied ? "Copied! Paste it to Claude" : "Copy my choices"}
         </button>
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => setS(shuffle)} className="rounded-lg border border-[#e2e8f0] py-2 hover:bg-[#f1f5f9]">
+          <button onClick={() => setS(shuffle)} className="rounded-lg border border-ui-line py-2 hover:bg-ui-wash">
             Surprise me
           </button>
-          <button onClick={() => setS(() => DEFAULTS)} className="rounded-lg border border-[#e2e8f0] py-2 hover:bg-[#f1f5f9]">
+          <button onClick={() => setS(() => DEFAULTS)} className="rounded-lg border border-ui-line py-2 hover:bg-ui-wash">
             Reset to current
           </button>
         </div>
@@ -1034,7 +1034,7 @@ function Panel({
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-2 text-[11px] font-semibold tracking-wider uppercase" style={{ color: muted }}>{title}</p>
+      <p className="mb-2 text-xs font-semibold" style={{ color: muted }}>{title}</p>
       <div className="space-y-3">{children}</div>
     </div>
   );
@@ -1048,7 +1048,7 @@ function FontSelect({ label, value, onChange }: { label: string; value: FontKey;
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as FontKey)}
-        className="w-full rounded-lg border border-[#e2e8f0] bg-[#fff] px-2 py-1.5"
+        className="w-full rounded-lg border border-ui-muted bg-ui-paper px-2 py-1.5"
       >
         {groups.map((g) => (
           <optgroup key={g} label={g}>
@@ -1061,7 +1061,7 @@ function FontSelect({ label, value, onChange }: { label: string; value: FontKey;
         ))}
       </select>
       <span className="mt-1 block truncate text-lg" style={{ fontFamily: FONTS[value].css, color: ink }}>
-        Tala Kherawish — Projects
+        Tala Kherawish, Projects
       </span>
     </label>
   );
@@ -1071,7 +1071,7 @@ function Select<K extends string>({ label, options, value, onChange }: { label: 
   return (
     <label className="block">
       <span className="mb-1 block" style={{ color: muted }}>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value as K)} className="w-full rounded-lg border border-[#e2e8f0] bg-[#fff] px-2 py-1.5">
+      <select value={value} onChange={(e) => onChange(e.target.value as K)} className="w-full rounded-lg border border-ui-muted bg-ui-paper px-2 py-1.5">
         {(Object.keys(options) as K[]).map((k) => (
           <option key={k} value={k}>{options[k]}</option>
         ))}
@@ -1085,15 +1085,15 @@ function Segmented<K extends string | number>({ label, options, value, onChange 
   return (
     <div>
       <p className="mb-1" style={{ color: muted }}>{label}</p>
-      <div className="flex gap-1 rounded-lg bg-[#f1f5f9] p-1">
+      <div className="flex gap-1 rounded-lg bg-ui-wash p-1">
         {keys.map((k) => {
           const active = String(k) === String(value);
           return (
             <button
               key={String(k)}
               onClick={() => onChange(k)}
-              className={`flex-1 rounded-md px-1.5 py-1 text-[12px] ${active ? "bg-[#fff] font-medium shadow-sm" : "hover:bg-[#ffffff99]"}`}
-              style={{ color: active ? ink : muted }}
+              className={`flex-1 rounded-md px-1.5 py-1 text-[12px] ${active ? "bg-ui-paper font-medium shadow-sm" : "hover:bg-ui-paper/60"}`}
+              style={{ color: active ? ink : "var(--color-ui-graphite)" }}
             >
               {options[k]}
             </button>
@@ -1118,7 +1118,7 @@ function Slider({ label, value, min, max, step, unit = "", onChange }: { label: 
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-[#1e293b]"
+        className="w-full accent-ui-ink"
       />
     </label>
   );

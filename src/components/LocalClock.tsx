@@ -33,9 +33,9 @@ export default function LocalClock() {
   if (!time) return null;
 
   return (
-    <p className="text-center leading-tight text-slate-600">
-      <span className="text-2xl text-slate-700">{time.toLowerCase()}</span>
-      <span className="block text-sm text-slate-500">my time, in Ramallah</span>
+    <p className="hand leading-tight text-ink-2">
+      <span className="text-2xl text-ink">{time.toLowerCase()}</span>{" "}
+      <span className="text-lg">my time, in Ramallah</span>
     </p>
   );
 }

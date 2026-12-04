@@ -1,0 +1,38 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "shape": "Long Document",
+  "theme": "atelier",
+  "axes": "light/roman-serif/cool",
+  "hero": "Ledge",
+  "nav": "edge-aligned",
+  "footer": "letter close",
+  "imagery": "photographs",
+  "photos": 0,
+  "entry": "fade",
+  "fingerprint": "sky-paper alternation",
+  "sections": [
+   "hero",
+   "statement",
+   "desktop",
+   "rows",
+   "rail",
+   "rail",
+   "split",
+   "close"
+  ],
+  "signature": "handwriting on the live sky",
+  "waived": [
+   "81",
+   "39b",
+   "25",
+   "72",
+   "44a",
+   "59"
+  ],
+  "prompt": "personal portfolio, CS student in Ramallah, handwriting and live sky, warm but professional",
+  "date": "2026-12-04"
+ }
+]

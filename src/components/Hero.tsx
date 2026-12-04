@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import VisitorCount from "@/components/VisitorCount";
-import LocalClock from "@/components/LocalClock";
 
 export default function Hero() {
   const glowRef = useRef<HTMLDivElement>(null);
@@ -11,8 +10,8 @@ export default function Hero() {
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (glowRef.current) {
-        glowRef.current.style.left = `${e.clientX}px`;
-        glowRef.current.style.top = `${e.clientY}px`;
+        // move with transform, not left/top, so it never triggers layout
+        glowRef.current.style.transform = `translate3d(${e.clientX - 200}px, ${e.clientY - 200}px, 0)`;
       }
     };
     window.addEventListener("mousemove", handleMouseMove);
@@ -22,36 +21,38 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden"
+      className="on-sky relative flex min-h-svh items-end overflow-hidden"
     >
       {/* Cursor glow */}
       <div
         ref={glowRef}
-        className="pointer-events-none fixed z-10 -translate-x-1/2 -translate-y-1/2 rounded-full"
+        className="pointer-events-none fixed top-0 left-0 z-10 rounded-full"
         style={{
           width: 400,
           height: 400,
+          transform: "translate3d(-400px, -400px, 0)",
           background:
-            "radial-gradient(circle, rgba(186,210,255,0.15) 0%, transparent 70%)",
+            "radial-gradient(circle, var(--cursor-glow) 0%, transparent 70%)",
         }}
       />
 
-      {/* Tala’s live local time, top centre */}
-      <motion.div
-        className="absolute top-6 left-1/2 z-20 -translate-x-1/2"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.6 }}
-      >
-        <LocalClock />
-      </motion.div>
+      {/* The name rests low and left on the sky, the letter beneath it in
+          Tala’s own hand, so the sky above stays open */}
+      <div className="container-page relative z-20 pt-40 pb-[clamp(56px,11vh,120px)]">
+        <motion.p
+          className="text-sm text-ink-2 sm:text-base"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+        >
+          Computer Science, Birzeit University
+        </motion.p>
 
-      <div className="relative z-20 flex flex-col items-center px-6 text-center">
         <motion.h1
-          className="text-5xl uppercase text-slate-800 sm:text-7xl"
-          initial={{ opacity: 0, y: 30 }}
+          className="mt-4 text-display leading-[0.95]"
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         >
           Tala Kherawish
         </motion.h1>
@@ -59,41 +60,39 @@ export default function Hero() {
         <VisitorCount>
           {(count) => (
             <motion.div
-              className="mt-8 max-w-5xl text-[22px] leading-snug tracking-[-0.03em] text-slate-700 sm:text-[28px]"
-              initial={{ opacity: 0, y: 20 }}
+              className="hand mt-8 max-w-[34ch] text-hand leading-[1.3] text-ink sm:max-w-[46ch]"
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
+              transition={{ duration: 0.9, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
             >
-              <p className="text-[28px] sm:text-[34px]">
+              <p>
                 Hello, stranger
                 {count !== null && count > 0 && (
                   <> no. {count.toLocaleString()}</>
                 )}
                 .
               </p>
-              {/* Three lines on wider screens; wraps naturally on phones */}
               <p>
-                <span className="sm:block">
-                  It’s a shame we couldn’t meet in person.
-                </span>{" "}
-                <span className="sm:block">
-                  But you’re looking at my sky right now, and reading this in
-                  my own handwriting,
-                </span>{" "}
-                <span className="sm:block">
-                  so maybe we’re closer than you think.
-                </span>
+                It’s a shame we couldn’t meet in person. But you’re looking
+                at my sky right now, and reading this in my own handwriting,
+                so maybe we’re closer than you think.
               </p>
             </motion.div>
           )}
         </VisitorCount>
 
         <motion.div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2"
+          className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.8 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
         >
+          <a href="#projects" className="btn">
+            See my projects
+          </a>
+          <a href="mailto:talakherawish@gmail.com" className="link">
+            Email me
+          </a>
         </motion.div>
       </div>
     </section>

@@ -102,21 +102,16 @@ export default function Gallery() {
   const allPhotos = [...photos, ...photos];
 
   return (
-    <div className="mt-20">
+    <section id="camera-roll" className="on-sky py-[var(--section-gap)]">
       <div ref={sectionRef}>
+        <div className="container-page">
+          <h2 className="max-w-[16ch] text-section">Sneak peek into my Camera Roll</h2>
+        </div>
 
-        <motion.p
-          className="mt-4 text-center text-base text-slate-500"
-          initial={{ opacity: 0, y: 15 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.1, ease: "easeOut" }}
-        >
-          Sneak peek into my Camera Roll
-        </motion.p>
-
+        {/* A run of prints past the container edge, looping, dragged by hand */}
         <motion.div
           ref={scrollRef}
-          className="gallery-scroll mt-16 flex gap-14 px-8"
+          className="gallery-scroll mt-14 flex gap-10 py-6 pl-[max(var(--gutter),calc((100vw-var(--container))/2+var(--gutter)))]"
           initial={{ opacity: 0 }}
           animate={isInView ? { opacity: 1 } : {}}
           transition={{ duration: 0.7, delay: 0.2 }}
@@ -124,11 +119,11 @@ export default function Gallery() {
           {allPhotos.map((photo, i) => (
             <div
               key={i}
-              className="flex-shrink-0 cursor-pointer"
+              className="group flex-shrink-0 cursor-pointer"
               onClick={() => setExpandedPhoto(photo)}
             >
-              <div className="w-56 rounded-sm bg-white p-3 pb-14 shadow-md transition-transform hover:scale-105">
-                <div className="relative h-72 w-full overflow-hidden">
+              <figure className="stock w-60 p-3 pb-4 transition-transform duration-300 ease-out group-hover:-translate-y-1 sm:w-64">
+                <div className="relative h-76 w-full overflow-hidden sm:h-80">
                   <Image
                     src={photo.src}
                     alt={photo.alt}
@@ -138,7 +133,10 @@ export default function Gallery() {
                     draggable={false}
                   />
                 </div>
-              </div>
+                <figcaption className="hand mt-3 truncate px-1 text-lg text-ink-2">
+                  {photo.alt}
+                </figcaption>
+              </figure>
             </div>
           ))}
         </motion.div>
@@ -148,14 +146,14 @@ export default function Gallery() {
       <AnimatePresence>
         {expandedPhoto && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setExpandedPhoto(null)}
           >
             <motion.div
-              className="rounded-sm bg-white p-4 pb-16 shadow-2xl"
+              className="stock p-4 pb-6"
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.5, opacity: 0 }}
@@ -171,11 +169,11 @@ export default function Gallery() {
                   sizes="500px"
                 />
               </div>
-              <p className="mt-3 text-center text-sm text-slate-500">{expandedPhoto.alt}</p>
+              <p className="hand mt-4 text-center text-2xl text-ink-2">{expandedPhoto.alt}</p>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </section>
   );
 }
