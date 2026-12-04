@@ -74,6 +74,12 @@ try {
     env: { ...process.env, PAGES: "1" },
   });
   status = result.status ?? 1;
+} catch (error) {
+  if (error.code !== "EPERM" && error.code !== "EBUSY") throw error;
+  // Windows won't move a folder another program has open, and a running
+  // `next dev` keeps these open
+  const folder = path.relative(root, error.path ?? "").replaceAll("\\", "/");
+  console.error(`\n${folder} is in use, most likely by the dev server. Stop it (npm run dev) and build again.\n`);
 } finally {
   restore();
 }
