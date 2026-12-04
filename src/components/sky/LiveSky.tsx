@@ -239,7 +239,6 @@ export default function LiveSky({
 
       // camera follows scroll and pointer smoothly
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      const prevScroll = cam.scroll;
       const ks = reduced ? 1 : 1 - Math.exp(-dt * 7);
       cam.scroll += (window.scrollY - cam.scroll) * ks;
       const km = 1 - Math.exp(-dt * 2.5);
@@ -318,7 +317,6 @@ export default function LiveSky({
         windKmh: wx.windKmh,
         night: 1 - smoothstep(-8, 4, astro.sunAlt),
         dt: move,
-        scrollDelta: reduced ? 0 : cam.scroll - prevScroll,
         now,
       });
     };

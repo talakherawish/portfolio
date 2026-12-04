@@ -15,6 +15,11 @@ export interface Project {
   live?: string;
 }
 
+/*
+ * Newest first: this array is the order they appear, left to right.
+ * To move a project, move its entry. The ids stay put — they key the
+ * animation that carries a folder open into its window.
+ */
 const list: Project[] = [
   {
     id: 1,
@@ -25,12 +30,21 @@ const list: Project[] = [
     technologies: ["Mobile App", "UI/UX Design", "Graduation Project"],
   },
   {
-    id: 2,
-    title: "Momentum — AI Contract Processing",
-    description:
-      "A contract reading and processing module built at Momentum Labs, powered by an AI API with cross-platform accessibility. Upload a contract and the system reads, extracts, and structures it — with role-based authentication, admin controls, and a full edit history keeping every change auditable.",
-    images: ["/projects/momentum.png"],
-    technologies: ["React", "Node.js", "Express", "Claude API"],
+    id: 9,
+    title: "Muwatin Conference — Solidarity",
+    description: [
+      "I’m really proud to be part of Muwatin Institute for Democracy and Human Rights / BZU’s 31st Annual Conference, Solidarity: From Sympathy with the Victim to Unification of Global Struggle, on 15–16 December at Birzeit University. I’m proud not just for what it presents, but for the conversations it brings together. My part was building the conference website, with all the details in one place, and honestly that’s the least interesting thing about it.",
+      "Over the past three years the world has seen one of the largest solidarity movements in recent memory, with millions of people standing with Palestine. This conference asks what that solidarity actually is, and what it could become. Is it a moment of sympathy, or the start of a shared global struggle against domination and colonialism? What are its limits? And what responsibility do Palestinians have toward the people who stand with them?",
+      "The participants are academics, lawyers, organisers and people of faith, from Palestine to Germany, Spain, India, the UK and beyond. Some study solidarity, some build it, and some have lived it from inside prison walls.",
+      "If you can’t be there in person, you can register to join on Zoom, or watch live on YouTube and Facebook. The programme and links are all on the site.",
+    ].join("\n\n"),
+    images: [
+      "/projects/muwatin-1.jpg",
+      "/projects/muwatin-2.jpg",
+      "/projects/muwatin-3.jpg",
+    ],
+    technologies: ["Bilingual (AR/EN)", "Responsive Web", "Birzeit University"],
+    live: "https://conf-muwatin.birzeit.edu/",
   },
   {
     id: 3,
@@ -43,12 +57,12 @@ const list: Project[] = [
     live: "https://84-13-77-162.sslip.io/",
   },
   {
-    id: 4,
-    title: "Car Wash Manager",
+    id: 2,
+    title: "Momentum — AI Contract Processing",
     description:
-      "A role-based management app for a car-wash business. Admins run workers, teams, services, packages, bookings, and a live revenue dashboard; customers book washes for their cars; workers track assigned jobs — all backed by a MySQL database through a PHP REST API.",
-    images: ["/projects/carwash.png"],
-    technologies: ["Flutter", "Dart", "PHP", "MySQL"],
+      "A contract reading and processing module built at Momentum Labs, powered by an AI API with cross-platform accessibility. Upload a contract and the system reads, extracts, and structures it — with role-based authentication, admin controls, and a full edit history keeping every change auditable.",
+    images: ["/projects/momentum.png"],
+    technologies: ["React", "Node.js", "Express", "Claude API"],
   },
   {
     id: 5,
@@ -71,13 +85,12 @@ const list: Project[] = [
     live: "https://ai-project-tala.onrender.com/",
   },
   {
-    id: 7,
-    title: "Coffee Quality Data Analysis",
-    short: "Coffee Quality",
+    id: 4,
+    title: "Car Wash Manager",
     description:
-      "An independent exploratory analysis of 207 arabica coffee samples across 41 variables. Looks at how the different cupping scores correlate, compares quality across countries and continents, and measures how defects pull quality down.",
-    images: [],
-    technologies: ["Python", "Pandas", "Matplotlib"],
+      "A role-based management app for a car-wash business. Admins run workers, teams, services, packages, bookings, and a live revenue dashboard; customers book washes for their cars; workers track assigned jobs — all backed by a MySQL database through a PHP REST API.",
+    images: ["/projects/carwash.png"],
+    technologies: ["Flutter", "Dart", "PHP", "MySQL"],
   },
   {
     id: 8,
@@ -89,21 +102,13 @@ const list: Project[] = [
     technologies: ["Full-Stack", "University Project"],
   },
   {
-    id: 9,
-    title: "Muwatin Conference — Solidarity",
-    description: [
-      "I’m really proud to be part of Muwatin Institute for Democracy and Human Rights / BZU’s 31st Annual Conference, Solidarity: From Sympathy with the Victim to Unification of Global Struggle, on 15–16 December at Birzeit University. I’m proud not just for what it presents, but for the conversations it brings together. My part was building the conference website, with all the details in one place, and honestly that’s the least interesting thing about it.",
-      "Over the past three years the world has seen one of the largest solidarity movements in recent memory, with millions of people standing with Palestine. This conference asks what that solidarity actually is, and what it could become. Is it a moment of sympathy, or the start of a shared global struggle against domination and colonialism? What are its limits? And what responsibility do Palestinians have toward the people who stand with them?",
-      "The participants are academics, lawyers, organisers and people of faith, from Palestine to Germany, Spain, India, the UK and beyond. Some study solidarity, some build it, and some have lived it from inside prison walls.",
-      "If you can’t be there in person, you can register to join on Zoom, or watch live on YouTube and Facebook. The programme and links are all on the site.",
-    ].join("\n\n"),
-    images: [
-      "/projects/muwatin-1.jpg",
-      "/projects/muwatin-2.jpg",
-      "/projects/muwatin-3.jpg",
-    ],
-    technologies: ["Bilingual (AR/EN)", "Responsive Web", "Birzeit University"],
-    live: "https://conf-muwatin.birzeit.edu/",
+    id: 7,
+    title: "Coffee Quality Data Analysis",
+    short: "Coffee Quality",
+    description:
+      "An independent exploratory analysis of 207 arabica coffee samples across 41 variables. Looks at how the different cupping scores correlate, compares quality across countries and continents, and measures how defects pull quality down.",
+    images: [],
+    technologies: ["Python", "Pandas", "Matplotlib"],
   },
 ];
 

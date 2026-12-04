@@ -2,54 +2,30 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { getTimes } from "suncalc";
-import { SKY_LAT, SKY_LON, SKY_TIME_ZONE, useSearchParam } from "@/components/sky/LiveSky";
 
 /*
  * The site's own right-click menu, written in Tala's handwriting.
  * Add an entry to `items` to give it a new action. Hold Shift while
  * right-clicking to get the browser's normal menu instead.
+ *
+ * The sky is whatever the sky is doing over Ramallah right now; there is
+ * no menu for setting it to another hour. ?sky-time=hh:mm still works for
+ * previewing one while building the site.
  */
 
 type Item =
-  | { kind: "action"; label: string; hint?: string; run: () => void }
-  | { kind: "submenu"; label: string; items: { label: string; checked?: boolean; run: () => void }[] }
+  | { kind: "action"; label: string; run: () => void }
   | { kind: "divider" };
 
 const MENU_WIDTH = 210;
 
-const hhmm = new Intl.DateTimeFormat("en-GB", {
-  timeZone: SKY_TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/** hh:mm in Ramallah for a suncalc time (which can be missing), else a fallback. */
-const at = (d: Date | null, fallback: string) =>
-  d && !isNaN(d.getTime()) ? hhmm.format(d) : fallback;
-
-/** Reload the page showing the sky at `time` (hh:mm in Ramallah), or live when null. */
-function viewSkyAt(time: string | null) {
-  const url = new URL(window.location.href);
-  if (time) url.searchParams.set("sky-time", time);
-  else url.searchParams.delete("sky-time");
-  url.searchParams.delete("sky-speed");
-  window.location.href = url.toString();
-}
-
 export default function ContextMenu() {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [selection, setSelection] = useState("");
-  const [subOpen, setSubOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const skyTime = useSearchParam("sky-time");
 
-  const close = useCallback(() => {
-    setPos(null);
-    setSubOpen(false);
-  }, []);
+  const close = useCallback(() => setPos(null), []);
 
   useEffect(() => {
     const onContextMenu = (e: MouseEvent) => {
@@ -60,7 +36,6 @@ export default function ContextMenu() {
       e.preventDefault();
       setSelection(window.getSelection()?.toString().trim() ?? "");
       setCopied(false);
-      setSubOpen(false);
       setPos({ x: e.clientX, y: e.clientY });
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -84,17 +59,6 @@ export default function ContextMenu() {
     };
   }, [close]);
 
-  // Today's real sunrise / noon / sunset over Ramallah, for the View menu
-  const sun = getTimes(new Date(), SKY_LAT, SKY_LON);
-  const skyViews = [
-    { label: "My sky, live", time: null },
-    { label: "Sunrise", time: at(sun.sunrise, "06:30") },
-    { label: "Midday", time: at(sun.solarNoon, "12:00") },
-    { label: "Golden hour", time: at(sun.goldenHour, "16:00") },
-    { label: "Sunset", time: at(sun.sunset, "17:00") },
-    { label: "Night", time: "22:00" },
-  ];
-
   const items: Item[] = [
     ...(selection
       ? ([
@@ -110,15 +74,6 @@ export default function ContextMenu() {
           { kind: "divider" },
         ] as Item[])
       : []),
-    {
-      kind: "submenu",
-      label: "View",
-      items: skyViews.map((v) => ({
-        label: v.label,
-        checked: v.time === null ? !skyTime : skyTime === v.time,
-        run: () => viewSkyAt(v.time),
-      })),
-    },
     { kind: "action", label: "Refresh", run: () => window.location.reload() },
     { kind: "divider" },
     {
@@ -140,10 +95,9 @@ export default function ContextMenu() {
     },
   ];
 
-  // Keep the menu (and its submenu) on screen
+  // Keep the menu on screen
   const left = pos ? Math.min(pos.x, window.innerWidth - MENU_WIDTH - 8) : 0;
-  const top = pos ? Math.min(pos.y, window.innerHeight - 260) : 0;
-  const subOnLeft = pos ? left + MENU_WIDTH * 2 + 8 > window.innerWidth : false;
+  const top = pos ? Math.min(pos.y, window.innerHeight - 180) : 0;
 
   const rowClass =
     "flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-base text-slate-700 transition-colors hover:bg-slate-200/60";
@@ -162,59 +116,15 @@ export default function ContextMenu() {
           transition={{ duration: 0.12, ease: "easeOut" }}
           onContextMenu={(e) => e.preventDefault()}
         >
-          {items.map((item, i) => {
-            if (item.kind === "divider")
-              return <div key={i} className="mx-2 my-1 h-px bg-slate-200" />;
-
-            if (item.kind === "submenu")
-              return (
-                <div
-                  key={i}
-                  className="relative"
-                  onMouseEnter={() => setSubOpen(true)}
-                  onMouseLeave={() => setSubOpen(false)}
-                >
-                  <button
-                    role="menuitem"
-                    aria-haspopup="menu"
-                    aria-expanded={subOpen}
-                    className={rowClass}
-                    onClick={() => setSubOpen((o) => !o)}
-                  >
-                    {item.label}
-                    <span className="text-slate-400">{subOnLeft ? "‹" : "›"}</span>
-                  </button>
-                  {subOpen && (
-                    <div
-                      role="menu"
-                      className={`absolute top-0 rounded-xl border border-slate-200 bg-white/90 p-1.5 shadow-xl backdrop-blur-md ${
-                        subOnLeft ? "right-full mr-1" : "left-full ml-1"
-                      }`}
-                      style={{ width: MENU_WIDTH }}
-                    >
-                      {item.items.map((sub) => (
-                        <button
-                          key={sub.label}
-                          role="menuitemradio"
-                          aria-checked={!!sub.checked}
-                          className={rowClass}
-                          onClick={sub.run}
-                        >
-                          {sub.label}
-                          {sub.checked && <span className="text-slate-500">✓</span>}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-
-            return (
+          {items.map((item, i) =>
+            item.kind === "divider" ? (
+              <div key={i} className="mx-2 my-1 h-px bg-slate-200" />
+            ) : (
               <button key={i} role="menuitem" className={rowClass} onClick={item.run}>
                 {item.label}
               </button>
-            );
-          })}
+            ),
+          )}
         </motion.div>
       )}
     </AnimatePresence>

@@ -1,7 +1,9 @@
 /*
  * Rain and snow on a transparent 2D canvas above the sky, plus the timing of
  * lightning flashes (the flash itself lights up the clouds in the shader).
- * Particles also move with page scroll, so they feel like part of the scene.
+ * The weather falls at its own pace and pays no attention to the page: it is
+ * between you and the scene rather than part of it, so scrolling never slows
+ * it, lifts it or stops it.
  */
 
 import { clamp } from "./palette";
@@ -39,7 +41,10 @@ export class PrecipLayer {
   }
 
   resize(cssW: number, cssH: number, dpr: number) {
-    this.dpr = Math.min(dpr, 1.5);
+    // Rain is soft by nature, so it is drawn at one device pixel per CSS
+    // pixel however dense the screen is: a quarter of the fill on a retina
+    // display, and no one can tell
+    this.dpr = Math.min(dpr, 1);
     this.w = cssW;
     this.h = cssH;
     this.canvas.width = Math.round(cssW * this.dpr);
@@ -76,7 +81,6 @@ export class PrecipLayer {
     windKmh: number;
     night: number;
     dt: number; // seconds, 0 when motion is reduced
-    scrollDelta: number; // px scrolled since last frame
     now: number;
   }) {
     const { ctx, w, h } = this;
@@ -91,24 +95,21 @@ export class PrecipLayer {
     this.cleared = false;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    ctx.lineCap = "round";
     const count = Math.round(this.drops.length * opts.intensity);
-    // scrolling down carries the particles up the screen, a bit slower than the page
-    const lift = (opts.scrollDelta * 0.45) / h;
     const wrap = (d: Drop) => {
       if (d.y > 1.05) {
         d.y -= 1.1;
         d.x = (d.x + 0.37) % 1;
-      } else if (d.y < -0.05) {
-        d.y += 1.1;
       }
     };
 
     if (opts.precip === "snow") {
-      ctx.fillStyle = `rgba(255,255,255,${0.85 - opts.night * 0.25})`;
+      ctx.fillStyle = `rgba(255,255,255,${0.8 - opts.night * 0.25})`;
       const t = opts.now / 1000;
       for (let i = 0; i < count; i++) {
         const d = this.drops[i];
-        d.y += (0.035 + d.speed * 0.03) * opts.dt - lift;
+        d.y += (0.035 + d.speed * 0.03) * opts.dt;
         wrap(d);
         const sway = Math.sin(t * 0.8 + d.phase) * 18;
         const drift = (opts.windKmh / 40) * d.y * 60;
@@ -122,20 +123,37 @@ export class PrecipLayer {
 
     const drizzle = opts.precip === "drizzle";
     const slant = clamp(opts.windKmh / 60, 0, 0.45);
-    const fall = (drizzle ? 0.9 : 1.5) * h;
-    ctx.strokeStyle = `rgba(205,218,236,${drizzle ? 0.32 : 0.52 - opts.night * 0.12})`;
-    ctx.lineWidth = drizzle ? 0.8 : 1.3;
-    ctx.beginPath();
-    for (let i = 0; i < count; i++) {
-      const d = this.drops[i];
-      d.y += (fall * d.speed * opts.dt) / h - lift;
-      wrap(d);
-      const len = (drizzle ? 8 : 18) * d.len + (drizzle ? 0 : 8);
-      const y = d.y * h;
-      const x = (((d.x * w + y * slant) % w) + w) % w;
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - len * slant, y - len);
+    const fall = (drizzle ? 0.8 : 1.25) * h;
+    // Three depths, far to near: the distant rain is short, slow and barely
+    // there, the near rain longer and brighter. Each depth is a single path,
+    // so the whole shower costs three strokes a frame, and the softness comes
+    // from low opacity and rounded ends rather than from drawing more of it.
+    for (let b = 0; b < 3; b++) {
+      const near = b / 2; // 0 far, 1 near
+      const depth = 0.6 + near * 0.4;
+      const alpha =
+        ((drizzle ? 0.1 : 0.14) + near * (drizzle ? 0.07 : 0.13)) *
+        (1 - opts.night * 0.2);
+      // Fading in over the first stretch keeps the shower from beginning on a
+      // hard line across the top of the window
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, `rgba(216,228,245,${alpha * 0.15})`);
+      g.addColorStop(0.14, `rgba(216,228,245,${alpha})`);
+      g.addColorStop(1, `rgba(216,228,245,${alpha})`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 0.8 + near * 0.6;
+      ctx.beginPath();
+      for (let i = b; i < count; i += 3) {
+        const d = this.drops[i];
+        d.y += (fall * depth * d.speed * opts.dt) / h;
+        wrap(d);
+        const len = ((drizzle ? 5 : 9) + near * (drizzle ? 5 : 11)) * (0.7 + d.len * 0.5);
+        const y = d.y * h;
+        const x = (((d.x * w + y * slant) % w) + w) % w;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - len * slant, y - len);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
   }
 }

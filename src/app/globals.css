@@ -208,10 +208,11 @@ p {
   inset: 0 0 auto 0;
   height: 140px;
   pointer-events: none;
-  /* --sky-top is the live colour at the top of the sky, set by LiveSky */
+  /* --sky-top is the live colour at the top of the sky, set by LiveSky.
+     A plain veil in that colour, with no backdrop blur: blurring a sky that
+     is already soft bought almost nothing and cost half the frame budget
+     every time the page moved under it. */
   background: var(--sky-top, transparent);
-  backdrop-filter: blur(9px);
-  -webkit-backdrop-filter: blur(9px);
   mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 100%);
   transition: background-color 0.8s ease;
