@@ -104,9 +104,6 @@ export default function Hero() {
               <path d="M0 5h20M16 1l4 4-4 4" />
             </svg>
           </a>
-          <a href="mailto:talakherawish@gmail.com" className="link">
-            Email me
-          </a>
         </motion.div>
       </div>
     </section>

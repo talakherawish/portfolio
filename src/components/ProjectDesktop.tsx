@@ -14,36 +14,59 @@ import { projects, type Project } from "@/components/projects-data";
 export const shortTitle = (p: Project) => p.short ?? p.title.split("—")[0].trim();
 
 export function FolderIcon({ p, color }: { p: Project; color: string }) {
-  const back = `color-mix(in srgb, ${color} 78%, black)`;
+  const back = `color-mix(in srgb, ${color} 72%, black)`;
+  const flapLit = `color-mix(in srgb, ${color} 93%, white)`;
+  const flapShade = `color-mix(in srgb, ${color} 85%, black)`;
+  const grad = `flap-${p.id}`;
+  // A third sheet in the stack means there is more than one picture inside
+  const deep = p.images.length > 1;
   return (
-    <div className="relative h-[91px] w-[112px]">
-      {/* Back of the folder with its tab */}
-      <svg className="absolute inset-0" viewBox="0 0 96 78" aria-hidden>
-        <path d="M6 2h24a4 4 0 0 1 3 1.4L39 10h51a6 6 0 0 1 6 6v56a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill={back} />
+    // The folder is deeper than it is wide, so a good half of the page inside
+    // clears the flap instead of a thin strip
+    <div className="relative h-[103px] w-[112px]">
+      {/* Back of the folder, with its tab */}
+      <svg className="absolute inset-0" viewBox="0 0 96 88" aria-hidden>
+        <path d="M6 2h24a4 4 0 0 1 3 1.4L39 10h51a6 6 0 0 1 6 6v66a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill={back} />
       </svg>
-      {/* The project peeking out: a screenshot, or a sheet of paper. It carries
-          the shared layout id, so opening the project lifts this very sheet out
-          of the folder and grows it into the window — and puts it back after. */}
-      <div className="absolute top-[8px] right-[11px] left-[11px] h-[60px] transition-transform duration-200 group-hover:-translate-y-2">
+
+      {/* What is filed inside: a small stack of pages, the top one the project
+          itself. That top sheet carries the shared layout id, so opening the
+          project lifts this very page out of the folder and grows it into the
+          window — and files it back afterwards. The sheets underneath stay
+          behind in the folder while it is gone. */}
+      <div className="absolute top-[7px] right-[11px] left-[11px] h-[62px] transition-transform duration-300 ease-out group-hover:-translate-y-[9px]">
+        {deep && (
+          <div className="absolute inset-0 origin-bottom rotate-[-5deg] rounded-[4px] bg-ui-paper shadow-[0_1px_3px_rgba(16,24,40,0.22)] transition-transform duration-300 ease-out group-hover:rotate-[-9deg]" />
+        )}
+        <div className="absolute inset-0 origin-bottom rotate-[3.5deg] rounded-[4px] bg-ui-paper shadow-[0_1px_3px_rgba(16,24,40,0.22)] transition-transform duration-300 ease-out group-hover:rotate-[7deg]" />
         <motion.div
           layoutId={`shot-${p.id}`}
-          className="relative h-full w-full overflow-hidden rounded-[3px] bg-ui-paper shadow-sm"
+          className="relative h-full w-full overflow-hidden rounded-[4px] bg-ui-paper shadow-[0_2px_7px_rgba(16,24,40,0.26)] ring-1 ring-black/10"
         >
           {p.images.length > 0 ? (
             <Image src={p.images[0]} alt="" fill sizes="112px" className="object-cover" draggable={false} />
           ) : (
-            <div className="space-y-1.5 p-2">
-              {[100, 80, 90, 60].map((w, i) => (
-                <div key={i} className="h-[3px] rounded bg-ui-rule" style={{ width: `${w}%` }} />
+            // No screenshot yet, so a page with a heading and a few lines on it
+            <div className="flex h-full flex-col gap-[5px] p-[7px]">
+              <div className="h-[5px] w-[58%] rounded-[1px]" style={{ background: color }} />
+              {[100, 86, 94, 62].map((w, i) => (
+                <div key={i} className="h-[3px] rounded-[1px] bg-ui-rule" style={{ width: `${w}%` }} />
               ))}
             </div>
           )}
         </motion.div>
       </div>
+
       {/* Front flap */}
-      <svg className="absolute inset-0" viewBox="0 0 96 78" aria-hidden>
-        <path d="M0 42a6 6 0 0 1 6-6h84a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z" fill={color} />
-        <path d="M6 37.5h84" stroke="#fff" strokeOpacity="0.45" strokeWidth="1" />
+      <svg className="absolute inset-0" viewBox="0 0 96 88" aria-hidden>
+        <defs>
+          <linearGradient id={grad} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={flapLit} />
+            <stop offset="1" stopColor={flapShade} />
+          </linearGradient>
+        </defs>
+        <path d="M0 50a6 6 0 0 1 6-6h84a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z" fill={`url(#${grad})`} />
+        <path d="M6 45.5h84" stroke="#fff" strokeOpacity="0.5" strokeWidth="1" />
       </svg>
     </div>
   );
