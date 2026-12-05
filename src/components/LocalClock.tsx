@@ -36,7 +36,7 @@ export default function LocalClock() {
     // The time, and under it whose time it is, on every screen
     <p className="hand text-center leading-tight text-ink-2">
       <span className="block text-xl text-ink sm:text-2xl">{time.toLowerCase()}</span>
-      <span className="block text-[15px] sm:text-[17px]">my time, in Ramallah</span>
+      <span className="block text-[15px] sm:text-[17px]">my time</span>
     </p>
   );
 }
