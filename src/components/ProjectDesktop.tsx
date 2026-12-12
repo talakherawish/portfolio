@@ -128,7 +128,7 @@ export function ProjectDesktop({
     <div className="relative select-none">
       {/* auto-fit, not auto-fill: the columns that hold folders share the full
           width evenly, instead of leaving an empty track at the end of a row */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(136px,1fr))] content-start gap-y-8">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(136px,1fr))] content-start gap-y-8 lg:grid-cols-6">
         {projects.map((p) => {
           const isSel = selected === p.id;
           return (

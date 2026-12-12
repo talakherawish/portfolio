@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect, useSyncExternalStore } from "react";
+import { useState, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import Image from "next/image";
 import { projects, type Project } from "@/components/projects-data";
+import { FEATURED_FROM, FeaturedProjects } from "@/components/FeaturedProjects";
+import { ProjectModal } from "@/components/ProjectModal";
 import {
   ContextMenu,
   ProjectDesktop,
@@ -14,6 +16,7 @@ import {
 } from "@/components/ProjectDesktop";
 
 export { projects, type Project } from "@/components/projects-data";
+export { ProjectModal } from "@/components/ProjectModal";
 
 function GitHubIcon() {
   return (
@@ -120,174 +123,9 @@ function ProjectCard({
           </div>
         </div>
         <p className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-ink-2">
-          {project.description}
+          {project.tagline ?? project.description}
         </p>
       </div>
-    </motion.div>
-  );
-}
-
-export function ProjectModal({
-  project,
-  onClose,
-}: {
-  project: Project;
-  onClose: () => void;
-}) {
-  const [currentImage, setCurrentImage] = useState(0);
-
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    },
-    [onClose],
-  );
-
-  useEffect(() => {
-    document.addEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [handleKeyDown]);
-
-  return (
-    // No animation of its own: it is here so AnimatePresence waits for the
-    // backdrop and the window to finish leaving.
-    <motion.div className="fixed inset-0 z-[70] flex items-center justify-center px-4">
-      {/* Backdrop */}
-      <motion.div
-        className="absolute inset-0 bg-ink/40"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.25 }}
-        onClick={onClose}
-      />
-
-      {/* The window. It has no transform of its own, so the picture inside can
-          travel cleanly from the card it came from and back again. */}
-      <motion.div
-        className="stock relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.22, ease: "easeOut" }}
-      >
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          className="absolute top-3 right-3 z-20 flex h-11 w-11 items-center justify-center rounded-[3px] border border-ink/30 bg-card text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
-          aria-label="Close modal"
-        >
-          <svg aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M1 1l12 12M13 1L1 13" />
-          </svg>
-        </button>
-
-        {/* Image carousel — the same picture that was in the card, grown */}
-        {project.images.length > 0 && (
-          <motion.div
-            layoutId={`shot-${project.id}`}
-            transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="relative aspect-[16/10] overflow-hidden"
-          >
-            <Image
-              src={project.images[currentImage]}
-              alt={`${project.title} screenshot ${currentImage + 1}`}
-              fill
-              quality={95}
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 672px"
-            />
-            {project.images.length > 1 && (
-              <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
-                {project.images.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setCurrentImage(i)}
-                    className={`h-2 w-2 rounded-full transition-colors ${
-                      i === currentImage
-                        ? "bg-white w-6"
-                        : "bg-white/50 hover:bg-white/70"
-                    }`}
-                    aria-label={`View image ${i + 1}`}
-                  />
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* Content */}
-        <div className="p-8 sm:p-10">
-          <h3 className="text-[length:var(--text-display-s)] font-light leading-[1.05]">{project.title}</h3>
-
-          <div className="mt-5 space-y-4 text-[17px] leading-relaxed text-ink-2">
-            {project.description.split("\n\n").map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-t border-rule pt-4">
-            {project.technologies.map((tech) => (
-              <span
-                key={tech}
-                className="text-sm text-muted"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-
-          {(project.live || project.github) && (
-            <div className="mt-8 flex flex-wrap gap-6">
-              {project.live && (
-                <a
-                  href={project.live}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cta"
-                >
-                  <span className="cta-label">View live</span>
-                  <svg
-                    aria-hidden="true"
-                    className="cta-arrow"
-                    width="22"
-                    height="10"
-                    viewBox="0 0 22 10"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M0 5h20M16 1l4 4-4 4" />
-                  </svg>
-                </a>
-              )}
-              {project.github && (
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link self-center"
-                >
-                  GitHub
-                </a>
-              )}
-            </div>
-          )}
-        </div>
-      </motion.div>
     </motion.div>
   );
 }
@@ -302,6 +140,8 @@ type View = keyof typeof VIEWS;
 
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  // Which picture grows into the window: the large one, or the folder's
+  const [openedFrom, setOpenedFrom] = useState<string | undefined>();
   const [view, setView] = useState<View>("desktop");
   const [menu, setMenu] = useState<MenuState>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -315,6 +155,10 @@ export default function Projects() {
     () => false,
   );
 
+  const open = (project: Project, from?: string) => {
+    setOpenedFrom(from);
+    setSelectedProject(project);
+  };
   const openMenu = (x: number, y: number, project?: Project) =>
     setMenu({ x, y, project });
   const longPress = useLongPress((x, y, target) =>
@@ -325,7 +169,7 @@ export default function Projects() {
   if (view === "desktop") {
     body = (
       <ProjectDesktop
-        onOpen={setSelectedProject}
+        onOpen={(p) => open(p)}
         onMenu={openMenu}
         refreshKey={refreshKey}
       />
@@ -337,7 +181,7 @@ export default function Projects() {
           <div key={project.id} className="w-[20rem] shrink-0 snap-start sm:w-[24rem]">
             <ProjectCard
               project={project}
-              onOpen={() => setSelectedProject(project)}
+              onOpen={() => open(project)}
             />
           </div>
         ))}
@@ -350,7 +194,7 @@ export default function Projects() {
           <ProjectCard
             key={project.id}
             project={project}
-            onOpen={() => setSelectedProject(project)}
+            onOpen={() => open(project)}
           />
         ))}
       </div>
@@ -360,9 +204,14 @@ export default function Projects() {
   return (
     // Raised above the sections after it, so dragged folders stay on top
     <section id="projects" className="on-sky relative z-10 pt-[var(--section-gap)] pb-[calc(var(--section-gap)+64px)]">
-      <div ref={ref} className="container-page">
-        <div className="grid grid-cols-1 items-end gap-x-[var(--gap-columns)] gap-y-4 lg:grid-cols-12">
-          <h2 className="text-section lg:col-span-6">Projects</h2>
+      <div className="container-page">
+        <h2 className="text-section">Projects</h2>
+        <div className="mt-12">
+          <FeaturedProjects onOpen={(p) => open(p, FEATURED_FROM)} />
+        </div>
+
+        <div ref={ref} className="mt-28 grid grid-cols-1 items-end gap-x-[var(--gap-columns)] gap-y-4 lg:grid-cols-12">
+          <h3 className="text-[length:var(--text-title)] lg:col-span-6">All projects</h3>
           <p className="hand text-xl leading-snug text-ink-2 lg:col-span-5 lg:col-start-8 lg:text-right">
             <span className="pointer-coarse:hidden">
               {view === "desktop"
@@ -378,7 +227,7 @@ export default function Projects() {
         </div>
 
         <motion.div
-          className="mt-14 [-webkit-touch-callout:none]"
+          className="mt-10 [-webkit-touch-callout:none]"
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
@@ -412,7 +261,7 @@ export default function Projects() {
           views={VIEWS}
           current={view}
           onClose={() => setMenu(null)}
-          onOpen={setSelectedProject}
+          onOpen={(p) => open(p)}
           onRefresh={() => setRefreshKey((k) => k + 1)}
           onView={setView}
             />
@@ -421,6 +270,7 @@ export default function Projects() {
             {selectedProject && (
               <ProjectModal
                 project={selectedProject}
+                from={openedFrom}
                 onClose={() => setSelectedProject(null)}
               />
             )}
