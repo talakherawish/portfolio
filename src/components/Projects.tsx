@@ -165,10 +165,15 @@ export default function Projects() {
     openMenu(x, y, projectAt(target)),
   );
 
+  // The featured projects already sit large at the top of the section, so
+  // this slot holds everything else: no project is on the page twice.
+  const rest = projects.filter((p) => !p.featured);
+
   let body;
   if (view === "desktop") {
     body = (
       <ProjectDesktop
+        items={rest}
         onOpen={(p) => open(p)}
         onMenu={openMenu}
         refreshKey={refreshKey}
@@ -177,7 +182,7 @@ export default function Projects() {
   } else if (view === "carousel") {
     body = (
       <div className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {projects.map((project) => (
+        {rest.map((project) => (
           <div key={project.id} className="w-[20rem] shrink-0 snap-start sm:w-[24rem]">
             <ProjectCard
               project={project}
@@ -190,7 +195,7 @@ export default function Projects() {
   } else {
     body = (
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project) => (
+        {rest.map((project) => (
           <ProjectCard
             key={project.id}
             project={project}
@@ -211,7 +216,7 @@ export default function Projects() {
         </div>
 
         <div ref={ref} className="mt-28 grid grid-cols-1 items-end gap-x-[var(--gap-columns)] gap-y-4 lg:grid-cols-12">
-          <h3 className="text-[length:var(--text-title)] lg:col-span-6">All projects</h3>
+          <h3 className="text-[length:var(--text-title)] lg:col-span-6">More projects</h3>
           <p className="hand text-xl leading-snug text-ink-2 lg:col-span-5 lg:col-start-8 lg:text-right">
             <span className="pointer-coarse:hidden">
               {view === "desktop"

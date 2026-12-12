@@ -472,6 +472,7 @@ function ProjectsBlock({ layout, onLayout }: { layout: ProjectLayout; onLayout: 
     case "desktop":
       body = (
         <ProjectDesktop
+          items={projects}
           onOpen={setOpen}
           onMenu={openMenu}
           folderColor={s.accent === "slate" ? "#8fb4e0" : accent}

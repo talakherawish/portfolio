@@ -304,15 +304,6 @@ const list: Project[] = [
     technologies: ["Flutter", "Dart", "PHP", "MySQL"],
   },
   {
-    id: 8,
-    title: "Freelance Marketplace Platform",
-    short: "Freelance Market",
-    description:
-      "A full-stack university project connecting clients with freelancers, with authentication, orders, pricing, file delivery, and a revision system for requesting changes on delivered work.",
-    images: [],
-    technologies: ["Full-Stack", "University Project"],
-  },
-  {
     id: 7,
     title: "Coffee Quality Data Analysis",
     short: "Coffee Quality",

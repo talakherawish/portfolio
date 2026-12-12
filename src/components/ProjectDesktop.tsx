@@ -73,12 +73,15 @@ export function FolderIcon({ p, color }: { p: Project; color: string }) {
 }
 
 export function ProjectDesktop({
+  items,
   onOpen,
   onMenu,
   folderColor = "#8fb4e0",
   labelSize = "17px",
   refreshKey = 0,
 }: {
+  /** The projects to lay out as folders */
+  items: Project[];
   onOpen: (p: Project) => void;
   onMenu: (x: number, y: number, p?: Project) => void;
   folderColor?: string;
@@ -129,7 +132,7 @@ export function ProjectDesktop({
       {/* auto-fit, not auto-fill: the columns that hold folders share the full
           width evenly, instead of leaving an empty track at the end of a row */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(136px,1fr))] content-start gap-y-8 lg:grid-cols-6">
-        {projects.map((p) => {
+        {items.map((p) => {
           const isSel = selected === p.id;
           return (
             <Folder
