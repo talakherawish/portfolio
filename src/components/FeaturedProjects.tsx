@@ -25,18 +25,25 @@ const rise = {
 } as const;
 
 function Shot({ p, sizes }: { p: Project; sizes: string }) {
+  // A cutout floats on the page with no card behind it. The phones run off the
+  // bottom of the picture, so they fade out there instead of ending on a cut.
+  const floating = Boolean(p.cutout);
   return (
     <motion.div
       layoutId={`${FEATURED_FROM}-${p.id}`}
-      className="stock relative aspect-[16/10] overflow-hidden"
+      className={`relative aspect-[16/10] ${floating ? "" : "stock overflow-hidden"}`}
     >
       <Image
-        src={p.images[0]}
+        src={p.cutout ?? p.images[0]}
         alt={p.captions?.[0] ?? p.title}
         fill
         quality={90}
         sizes={sizes}
-        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+        className={`transition-transform duration-700 ease-out group-hover:scale-[1.015] ${
+          floating
+            ? "object-contain [mask-image:linear-gradient(to_bottom,black_78%,transparent)]"
+            : "object-cover"
+        }`}
       />
     </motion.div>
   );

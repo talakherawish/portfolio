@@ -12,6 +12,8 @@ export interface Project {
   images: string[];
   /** One line under each screenshot, in the same order as `images` */
   captions?: string[];
+  /** The first screenshot cut out of its backdrop, so the featured card shows the screens floating */
+  cutout?: string;
   technologies: string[];
   github?: string;
   live?: string;
@@ -75,6 +77,7 @@ const list: Project[] = [
       },
     ],
     images: ["/projects/aqar-search.jpg", "/projects/aqar-app.jpg"],
+    cutout: "/projects/aqar-search-float.png",
     captions: [
       "Home, search by neighborhood, and a listing. Sample listings.",
       "The same home screen in Arabic, search by distance, and chat with an owner.",
@@ -329,4 +332,5 @@ const list: Project[] = [
 export const projects: Project[] = list.map((p) => ({
   ...p,
   images: p.images.map(asset),
+  cutout: p.cutout && asset(p.cutout),
 }));
